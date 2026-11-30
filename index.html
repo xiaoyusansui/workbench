@@ -6702,7 +6702,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.83</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.84</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7305,7 +7305,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="6.83";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="6.84";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 const SYNC_KEY="xiaoyu_sync_cfg";
 let syncCfg=loadSyncCfg();
 
@@ -7626,6 +7626,7 @@ function morphDB(d){
   if(!d.ideas)d.ideas=JSON.parse(JSON.stringify(SEED.ideas));
   if(!d.events)d.events=JSON.parse(JSON.stringify(SEED.events));
   if(!Array.isArray(d._gearDeleted))d._gearDeleted=[];   /* v6.74：老数据升级出墓碑字段 */
+  if(!Array.isArray(d._bookingDeleted))d._bookingDeleted=[];  /* v6.84：预约删除墓碑，老数据升级 */
   /* v6.78：个人配置随载荷同步；规范化拒绝非法键/污染值，老数据平滑升级 */
   d._prefs=prefsNormalize678(d._prefs);
   d._searchHist=searchNormRows678(d._searchHist);
@@ -14728,7 +14729,14 @@ function confirmImportOrders679(){
 }
 
 function saveBookingLocal(){var name=(document.getElementById('bk-name').value||'').trim();if(!name){toast('请填写客户名称','warn');return;}DB.bookings=DB.bookings||[];DB.bookings.unshift({id:'bk'+Date.now(),name:name,phone:(document.getElementById('bk-phone').value||'').trim(),type:document.getElementById('bk-type').value,date:document.getElementById('bk-date').value||'',status:document.getElementById('bk-status').value,note:(document.getElementById('bk-note').value||'').trim(),amount:orderMoney679(document.getElementById('bk-amount').value),deposit:orderMoney679(document.getElementById('bk-deposit').value),balance:orderMoney679(document.getElementById('bk-balance').value),brideHome:(document.getElementById('bk-bridehome').value||'').trim(),venue:(document.getElementById('bk-venue').value||'').trim(),referrer:(document.getElementById('bk-referrer').value||'').trim(),createdAt:localDateStr(new Date()),local:true});try{save();}catch(e){}closeBookingModalSafe(true);renderBookings();toast('已建档预约 ✓','ok');}
-function delBookingLocal(id){if(!confirm('删除这条预约？'))return;DB.bookings=(DB.bookings||[]).filter(function(b){return b.id!==id;});try{save();}catch(e){}renderBookings();toast('已删除','ok');}
+function delBookingLocal(id){
+  if(!confirm('删除这条预约？'))return;
+  DB.bookings=(DB.bookings||[]).filter(function(b){return b.id!==id;});
+  /* v6.84：记墓碑——墓碑随加密载荷同步，避免别端把删掉的单子合并回来 */
+  if(!Array.isArray(DB._bookingDeleted))DB._bookingDeleted=[];
+  if(!DB._bookingDeleted.some(function(x){return x&&x.id===id;}))DB._bookingDeleted.push({id:id,ts:Date.now()});
+  try{save();}catch(e){}renderBookings();toast('已删除','ok');
+}
 function editBookingLocal(id){var b=(DB.bookings||[]).filter(function(x){return x.id===id;})[0];if(!b)return;openBookingModal();document.getElementById('booking-modal-title').textContent='编辑预约';document.getElementById('bk-save-btn').textContent='保存修改';document.getElementById('bk-name').value=b.name||'';document.getElementById('bk-phone').value=b.phone||'';document.getElementById('bk-type').value=b.type||'婚礼跟拍';document.getElementById('bk-date').value=b.date||'';document.getElementById('bk-status').value=b.status||'new';document.getElementById('bk-note').value=b.note||'';document.getElementById('bk-amount').value=b.amount==null?'':b.amount;document.getElementById('bk-deposit').value=b.deposit==null?'':b.deposit;document.getElementById('bk-balance').value=b.balance==null?'':b.balance;document.getElementById('bk-bridehome').value=b.brideHome||'';document.getElementById('bk-venue').value=b.venue||'';document.getElementById('bk-referrer').value=b.referrer||'';bkCaptureSnapshot683();}
 function bkToShoot(id){var b=(DB.bookings||[]).filter(function(x){return x.id===id;})[0];if(!b)return;switchTab('shoot');if(document.getElementById('shoot-title'))document.getElementById('shoot-title').value=b.name||'';if(document.getElementById('shoot-date'))document.getElementById('shoot-date').value=b.date||'';if(document.getElementById('shoot-type'))document.getElementById('shoot-type').value=b.type||'婚礼跟拍';if(document.getElementById('shoot-client'))document.getElementById('shoot-client').value=b.name||'';if(document.getElementById('shoot-booking'))document.getElementById('shoot-booking').value=id;genShootPlan();toast('已带入预约信息，确认后点保存此策划','ok');}
 async function renderBookings(){
@@ -15496,6 +15504,7 @@ const MERGE_KEYS_672 = {
   shootPlans: r => String(r.title || ''),
   works: r => String(r.title || ''),
   _gearDeleted: GEAR_DEL_KEYS_674._gearDeleted,
+  _bookingDeleted: r => String((r && r.id) || ''),
   _prefs: r => String((r && r.k) || ''),
   _searchHist: r => String((r && r.scope) || '') + '|' + String((r && r.q) || '')
 };
@@ -15545,7 +15554,11 @@ function mergeArray672(coll, base, local, cloud, conflicts) {
     } else if (b && !l && c) {
       if (!eq672(c, b)) { conflicts.push({ path: k, type: 'delete_vs_edit', local: null, cloud: c }); out.push(c); }
     } else if (b && l && !c) {
-      if (!eq672(l, b)) { conflicts.push({ path: k, type: 'edit_vs_delete', local: l, cloud: null }); out.push(l); }
+      /* v6.84：云端缺失 ≠ 用户删除。旧快照覆盖云端时，这里曾静默抹掉本地新单
+         （17:21→18:19 三条预约变一条事故，0 冲突无提示）。保守策略：本地有就保留。
+         真正的删除改走 _bookingDeleted 墓碑同步，不靠"云端缺失"推断。 */
+      conflicts.push({ path: k, type: 'cloud_missing_keep_local', local: l, cloud: null });
+      out.push(l);
     } else if (!b && l && c) {
       if (eq672(l, c)) out.push(l);
       else { const dup = JSON.parse(JSON.stringify(c)); dup._mergeDup = 1; conflicts.push({ path: k, type: 'both_add', local: l, cloud: c }); out.push(l); out.push(dup); }
@@ -15595,6 +15608,19 @@ function threeWayMerge672(base, local, cloud) {
     if (Array.isArray(local[k]) && !MERGE_KEYS_672[k]) out[k] = JSON.parse(JSON.stringify(local[k]));
   });
   out._ts = Math.max(Number(local._ts) || 0, Number(cloud._ts) || 0);
+  /* v6.84：应用预约删除墓碑——墓碑记录的 id 从合并结果移除，实现真删除跨端同步；
+     同时去掉这些单子因 cloud_missing_keep_local 产生的提示冲突（避免虚高）。 */
+  try {
+    var _bdIds = {};
+    (out._bookingDeleted || []).forEach(function(x){ if(x && x.id) _bdIds[String(x.id)] = 1; });
+    if (Object.keys(_bdIds).length && Array.isArray(out.bookings)) {
+      out.bookings = out.bookings.filter(function(b){ return !b || !_bdIds[String(b.id)]; });
+      for (var _ci = conflicts.length - 1; _ci >= 0; _ci--) {
+        var _cf = conflicts[_ci];
+        if (_cf && _cf.local && _cf.local.id && _bdIds[String(_cf.local.id)]) conflicts.splice(_ci, 1);
+      }
+    }
+  } catch(e) {}
   out._conflicts = conflicts;
   out._mb = makeSnapshot672(out);
   return out;
