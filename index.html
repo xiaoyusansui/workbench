@@ -1192,9 +1192,10 @@
   #settings-modal .settings-sections{scrollbar-width:thin;scrollbar-color:var(--muted3) transparent}
   /* 上下渐隐：滚动区边缘被切一半的内容会"淡出"，一眼看出还有更多（而不是像被裁掉了） */
   #settings-modal .modal-box{position:relative}
+  /* v6.82：去掉顶部渐隐——三端截图都把淡出的首卡当成"被裁掉"。只保留底部渐隐提示还有更多 */
   #settings-modal .settings-sections{
-    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
-    mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+    -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 14px),transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 14px),transparent 100%)}
   /* 窄屏（手机）时内边距收紧，避免可滚动区域过窄。
      ⚠ 该规则必须写在下方移动端 .modal-box{max-height:none} 之后，
      否则手机上 max-height 被覆盖、设置面板重新溢出到屏幕外。见 v6.23 修复块。 */
@@ -6701,7 +6702,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.81</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.82</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7304,7 +7305,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="6.81";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="6.82";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 const SYNC_KEY="xiaoyu_sync_cfg";
 let syncCfg=loadSyncCfg();
 
@@ -7867,7 +7868,8 @@ const TAB_TITLES={
 };
 function openMobileNav(){
   const sb=document.querySelector(".sidebar");const ov=document.querySelector(".mobile-nav-overlay");
-  if(sb){sb.classList.add("open");}if(ov){ov.classList.add("open");}
+  /* v6.82：抽屉从顶部开始，避免上次滚动位置导致顶部导航项被切 */
+  if(sb){sb.classList.add("open");sb.scrollTop=0;}if(ov){ov.classList.add("open");}
   document.body.style.overflow="hidden";
 }
 function closeMobileNav(){
@@ -15730,7 +15732,12 @@ function openSettings(){
   updateStorageBar();   /* v5.92：打开设置即刷新存储容量条与预警 */
   refreshAIVoiceUI(); /* v5.97：刷新 AI 语音提取配置 */
   loadImgSrcUI();   /* v6.30：刷新灵感配图源选择 + Key */
+  /* v6.82：手机端从侧栏点进来先收起抽屉，避免弹窗叠在深色侧栏上 */
+  try{closeMobileNav();}catch(e){}
   document.getElementById("settings-modal").style.display="flex";
+  /* v6.82：滚动区回到顶部。上次滚到底再打开会停在半截，看着像内容被裁掉 */
+  var _ss=document.querySelector("#settings-modal .settings-sections");
+  if(_ss)_ss.scrollTop=0;
 }
 function closeSettings(){document.getElementById("settings-modal").style.display="none";}
 async function applySync(){
