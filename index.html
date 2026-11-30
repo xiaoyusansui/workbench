@@ -15621,6 +15621,16 @@ function threeWayMerge672(base, local, cloud) {
       }
     }
   } catch(e) {}
+  /* v6.84：同样应用器材删除墓碑。上面的保守保留策略对 gears 也生效后，
+     云端真删的器材（有 _gearDeleted 墓碑）必须在这里剔除，否则会复活。
+     用 name 匹配（沿用 v6.74 gearDelName674 口径），恢复 v6.74 真删除语义。 */
+  try {
+    var _gdNames = {};
+    (out._gearDeleted || []).forEach(function(x){ if(x && x.name) _gdNames[gearDelName674(x.name)] = 1; });
+    if (Object.keys(_gdNames).length && Array.isArray(out.gears)) {
+      out.gears = out.gears.filter(function(g){ return !g || !_gdNames[gearDelName674(g.name)]; });
+    }
+  } catch(e) {}
   out._conflicts = conflicts;
   out._mb = makeSnapshot672(out);
   return out;
