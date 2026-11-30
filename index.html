@@ -6400,7 +6400,7 @@ window.QRCode = {
       </section>
 
       <!-- ==================== 网页新建预约（v6.36） ==================== -->
-      <div class="modal" id="booking-modal" style="display:none" onclick="if(event.target===this)closeBookingModal()">
+      <div class="modal" id="booking-modal" style="display:none" onclick="if(event.target===this)closeBookingModalSafe()">
         <div class="modal-box" style="max-width:520px" data-page-node-id="v636BkBox">
           <h3 id="booking-modal-title" data-page-node-id="v636BkTitle">＋ 新建预约</h3>
           <div class="sf-row"><label class="sf-lab">客户名称</label><input class="sf-in" id="bk-name" placeholder="如：王小姐" data-page-node-id="v636BkN" /></div>
@@ -6428,7 +6428,7 @@ window.QRCode = {
           <div class="sf-row"><label class="sf-lab">介绍人</label><input class="sf-in" id="bk-referrer" placeholder="谁介绍的客户（可留空）" /></div>
           <div class="sf-row"><label class="sf-lab">需求 / 备注</label><textarea class="sf-in sf-ta" id="bk-note" placeholder="预算、套系、特殊要求…" data-page-node-id="v636BkNote"></textarea></div>
           <div class="modal-actions" data-page-node-id="v636BkAct">
-            <button class="btn ghost" onclick="closeBookingModal()">取消</button>
+            <button class="btn ghost" onclick="closeBookingModalSafe()">取消</button>
             <button class="btn" onclick="saveBookingLocal()" id="bk-save-btn" data-page-node-id="v636BkSave">保存</button>
           </div>
         </div>
@@ -6702,7 +6702,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.82</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.83</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7305,7 +7305,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="6.82";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="6.83";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 const SYNC_KEY="xiaoyu_sync_cfg";
 let syncCfg=loadSyncCfg();
 
@@ -14652,8 +14652,27 @@ async function markBookingWeb(i,status){
 /* ==================== v6.36 新增：预约网页端 / 项目别名 / 首页聚合 / 策划模板 / 打印 ==================== */
 /* v6.36 新增：预约网页端 / 项目别名 / 首页聚合 / 策划模板 / 打印（纯源码，由 _mk636.js 注入主文件） */
 function bkStatusText(s){return s==='done'?'已成交':(s==='contacted'?'已联系':'新预约');}
-function openBookingModal(){var m=document.getElementById('booking-modal');if(m){document.getElementById('booking-modal-title').textContent='＋ 新建预约';document.getElementById('bk-save-btn').textContent='保存';document.getElementById('bk-name').value='';document.getElementById('bk-phone').value='';document.getElementById('bk-type').value='婚礼跟拍';var dt=new Date(Date.now()+86400000);document.getElementById('bk-date').value=localDateStr(dt);document.getElementById('bk-status').value='new';document.getElementById('bk-note').value='';document.getElementById('bk-amount').value='';document.getElementById('bk-deposit').value='';document.getElementById('bk-balance').value='';document.getElementById('bk-bridehome').value='';document.getElementById('bk-venue').value='';document.getElementById('bk-referrer').value='';m.style.display='flex';}}
+function openBookingModal(){var m=document.getElementById('booking-modal');if(m){document.getElementById('booking-modal-title').textContent='＋ 新建预约';document.getElementById('bk-save-btn').textContent='保存';document.getElementById('bk-name').value='';document.getElementById('bk-phone').value='';document.getElementById('bk-type').value='婚礼跟拍';var dt=new Date(Date.now()+86400000);document.getElementById('bk-date').value=localDateStr(dt);document.getElementById('bk-status').value='new';document.getElementById('bk-note').value='';document.getElementById('bk-amount').value='';document.getElementById('bk-deposit').value='';document.getElementById('bk-balance').value='';document.getElementById('bk-bridehome').value='';document.getElementById('bk-venue').value='';document.getElementById('bk-referrer').value='';m.style.display='flex';bkCaptureSnapshot683();}}
 function closeBookingModal(){var m=document.getElementById('booking-modal');if(m)m.style.display='none';}
+/* ===== v6.83：预约弹窗未保存提醒 =====
+   原理：打开/编辑时记一张表单快照，关闭时比对。有实质改动且不是刚保存的，
+   才弹确认。保存成功后打标记跳过——避免正常保存也误弹。
+   只覆盖新建/编辑预约弹窗，不碰其它弹窗，零行为回归。 */
+var BK_FIELDS_683=['bk-name','bk-phone','bk-type','bk-date','bk-status','bk-note','bk-amount','bk-deposit','bk-balance','bk-bridehome','bk-venue','bk-referrer'];
+var _bkSnapshot683=null;
+function bkFormSnapshot683(){
+  var o={};BK_FIELDS_683.forEach(function(id){var e=document.getElementById(id);o[id]=e?String(e.value||''):'';});
+  return JSON.stringify(o);
+}
+function bkCaptureSnapshot683(){_bkSnapshot683=bkFormSnapshot683();}
+function bkHasUnsaved683(){return _bkSnapshot683!==null && bkFormSnapshot683()!==_bkSnapshot683;}
+function closeBookingModalSafe(force){
+  if(!force && bkHasUnsaved683()){
+    if(!window.confirm('有未保存的预约内容，确定放弃吗？'))return;
+  }
+  _bkSnapshot683=null;
+  closeBookingModal();
+}
 /* ===== v6.79 确认单批量建档：解析 → 预览 → 确认入库 ===== */
 function openOrderPaste679(){
   var m=document.getElementById('order-paste-modal');if(!m)return;
@@ -14708,9 +14727,9 @@ function confirmImportOrders679(){
   toast('已建档 '+added+' 笔预约 ✓'+(skipped?('，跳过重复 '+skipped+' 笔'):''),'ok');
 }
 
-function saveBookingLocal(){var name=(document.getElementById('bk-name').value||'').trim();if(!name){toast('请填写客户名称','warn');return;}DB.bookings=DB.bookings||[];DB.bookings.unshift({id:'bk'+Date.now(),name:name,phone:(document.getElementById('bk-phone').value||'').trim(),type:document.getElementById('bk-type').value,date:document.getElementById('bk-date').value||'',status:document.getElementById('bk-status').value,note:(document.getElementById('bk-note').value||'').trim(),amount:orderMoney679(document.getElementById('bk-amount').value),deposit:orderMoney679(document.getElementById('bk-deposit').value),balance:orderMoney679(document.getElementById('bk-balance').value),brideHome:(document.getElementById('bk-bridehome').value||'').trim(),venue:(document.getElementById('bk-venue').value||'').trim(),referrer:(document.getElementById('bk-referrer').value||'').trim(),createdAt:localDateStr(new Date()),local:true});try{save();}catch(e){}closeBookingModal();renderBookings();toast('已建档预约 ✓','ok');}
+function saveBookingLocal(){var name=(document.getElementById('bk-name').value||'').trim();if(!name){toast('请填写客户名称','warn');return;}DB.bookings=DB.bookings||[];DB.bookings.unshift({id:'bk'+Date.now(),name:name,phone:(document.getElementById('bk-phone').value||'').trim(),type:document.getElementById('bk-type').value,date:document.getElementById('bk-date').value||'',status:document.getElementById('bk-status').value,note:(document.getElementById('bk-note').value||'').trim(),amount:orderMoney679(document.getElementById('bk-amount').value),deposit:orderMoney679(document.getElementById('bk-deposit').value),balance:orderMoney679(document.getElementById('bk-balance').value),brideHome:(document.getElementById('bk-bridehome').value||'').trim(),venue:(document.getElementById('bk-venue').value||'').trim(),referrer:(document.getElementById('bk-referrer').value||'').trim(),createdAt:localDateStr(new Date()),local:true});try{save();}catch(e){}closeBookingModalSafe(true);renderBookings();toast('已建档预约 ✓','ok');}
 function delBookingLocal(id){if(!confirm('删除这条预约？'))return;DB.bookings=(DB.bookings||[]).filter(function(b){return b.id!==id;});try{save();}catch(e){}renderBookings();toast('已删除','ok');}
-function editBookingLocal(id){var b=(DB.bookings||[]).filter(function(x){return x.id===id;})[0];if(!b)return;openBookingModal();document.getElementById('booking-modal-title').textContent='编辑预约';document.getElementById('bk-save-btn').textContent='保存修改';document.getElementById('bk-name').value=b.name||'';document.getElementById('bk-phone').value=b.phone||'';document.getElementById('bk-type').value=b.type||'婚礼跟拍';document.getElementById('bk-date').value=b.date||'';document.getElementById('bk-status').value=b.status||'new';document.getElementById('bk-note').value=b.note||'';document.getElementById('bk-amount').value=b.amount==null?'':b.amount;document.getElementById('bk-deposit').value=b.deposit==null?'':b.deposit;document.getElementById('bk-balance').value=b.balance==null?'':b.balance;document.getElementById('bk-bridehome').value=b.brideHome||'';document.getElementById('bk-venue').value=b.venue||'';document.getElementById('bk-referrer').value=b.referrer||'';}
+function editBookingLocal(id){var b=(DB.bookings||[]).filter(function(x){return x.id===id;})[0];if(!b)return;openBookingModal();document.getElementById('booking-modal-title').textContent='编辑预约';document.getElementById('bk-save-btn').textContent='保存修改';document.getElementById('bk-name').value=b.name||'';document.getElementById('bk-phone').value=b.phone||'';document.getElementById('bk-type').value=b.type||'婚礼跟拍';document.getElementById('bk-date').value=b.date||'';document.getElementById('bk-status').value=b.status||'new';document.getElementById('bk-note').value=b.note||'';document.getElementById('bk-amount').value=b.amount==null?'':b.amount;document.getElementById('bk-deposit').value=b.deposit==null?'':b.deposit;document.getElementById('bk-balance').value=b.balance==null?'':b.balance;document.getElementById('bk-bridehome').value=b.brideHome||'';document.getElementById('bk-venue').value=b.venue||'';document.getElementById('bk-referrer').value=b.referrer||'';bkCaptureSnapshot683();}
 function bkToShoot(id){var b=(DB.bookings||[]).filter(function(x){return x.id===id;})[0];if(!b)return;switchTab('shoot');if(document.getElementById('shoot-title'))document.getElementById('shoot-title').value=b.name||'';if(document.getElementById('shoot-date'))document.getElementById('shoot-date').value=b.date||'';if(document.getElementById('shoot-type'))document.getElementById('shoot-type').value=b.type||'婚礼跟拍';if(document.getElementById('shoot-client'))document.getElementById('shoot-client').value=b.name||'';if(document.getElementById('shoot-booking'))document.getElementById('shoot-booking').value=id;genShootPlan();toast('已带入预约信息，确认后点保存此策划','ok');}
 async function renderBookings(){
   var box=document.getElementById('bookings-list');if(!box)return;
