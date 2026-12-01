@@ -3036,6 +3036,9 @@ textarea.ops-in{resize:vertical;line-height:1.5}
 .plan-tabs .ptab{border:1px solid var(--glass-border);background:var(--bg3);color:var(--muted);padding:8px 16px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;transition:.15s}
 .plan-tabs .ptab:hover{color:var(--ink2)}
 .plan-tabs .ptab.active{background:linear-gradient(135deg,var(--brand),var(--gold));color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(34,197,94,.25)}
+/* v6.87：客户预约并入事务管理；子标签只在事务管理/客户预约两个视图出现 */
+#job-subtabs{display:none;margin:0 0 14px}
+body[data-tab="job"] #job-subtabs,body[data-tab="bookings"] #job-subtabs{display:flex}
 @media(max-width:560px){.plan-tabs .ptab{padding:7px 12px;font-size:12px}}
 /* ====== 运营KPI周结 · 逐人排名口径（v6.40） ====== */
 .kpi-rule{font-size:11.5px;line-height:1.7;color:var(--muted2);background:rgba(212,165,116,.08);border:1px solid rgba(212,165,116,.28);border-radius:var(--r-sub);padding:9px 12px;margin-bottom:14px}
@@ -5601,14 +5604,14 @@ window.QRCode = {
 
       <div class="nav-group" data-g="order" data-page-node-id="2C1Q4groupOrder">
         <button type="button" class="nav-group-hd" onclick="toggleNavGroup('order')" aria-expanded="true">
-          <span class="nav-g-ico">🎬</span><span class="nav-g-lbl">接单交付</span><span class="nav-g-cnt">3</span><span class="nav-g-arrow"></span>
+          <span class="nav-g-ico">🎬</span><span class="nav-g-lbl">接单交付</span><span class="nav-g-cnt">2</span><span class="nav-g-arrow"></span>
         </button>
         <div class="nav-group-body">
           <div class="nav-item nav-sub" data-nav="job" onclick="switchTab('job')" data-page-node-id="v592GlobalJob">
             <span class="nav-icon" style="background:rgba(96,165,250,.14);color:var(--blue)" data-page-node-id="v592GlobalJobIcon">📋</span>
             <span data-page-node-id="v592GlobalJobLbl">事务管理</span>
           </div>
-          <div class="nav-item nav-sub" data-nav="bookings" onclick="switchTab('bookings')" data-page-node-id="gGJbns4dGyvCfWU01X8Z4R">
+          <div class="nav-item nav-sub" data-nav="bookings" onclick="switchTab('bookings')" style="display:none" data-page-node-id="gGJbns4dGyvCfWU01X8Z4R">
             <span class="nav-icon" style="background:rgba(79,157,255,.12);color:#4f9dff" data-page-node-id="rm9HmhaHklHZ2CxPyeTQJO">📩</span>
             <span data-page-node-id="58rEcXtYBY8HP7D8EIrLiA">客户预约</span>
           </div>
@@ -5906,6 +5909,12 @@ window.QRCode = {
         </div>
         <div class="hot-grid" id="hot-grid" data-page-node-id="6yKgSu2vcXtNytsflF9RQq"></div>
       </section>
+
+      <!-- v6.87 事务管理子标签：客户预约并入，不再单列侧栏入口 -->
+      <div class="plan-tabs job-subtabs" id="job-subtabs" data-page-node-id="v687JobSubTabs">
+        <button class="ptab active" data-sub="jobs" onclick="setJobSubTab('jobs')">事务清单</button>
+        <button class="ptab" data-sub="bookings" onclick="setJobSubTab('bookings')">📩 客户预约</button>
+      </div>
 
       <!-- ==================== 事务管理 ==================== -->
       <section id="panel-job" style="display:none" data-page-node-id="50htiAusEgynxeT1QcTMFO">
@@ -6338,7 +6347,7 @@ window.QRCode = {
             <button class="btn sm" onclick="renderBookings()" data-page-node-id="iQNqB55CIcH1CPfWXBXIpe">刷新</button>
           </div>
         </div>
-        <div class="works-hint" data-page-node-id="7eG1FNmlGgI7tA7VHeVwFD">客户在小程序提交的预约、以及你在本网页建的预约都会显示在这里；网页建的预约可标记状态、可一键生成出片策划。</div>
+        <div class="works-hint" data-page-node-id="7eG1FNmlGgI7tA7VHeVwFD">小程序预约已停用；这里只显示你在本网页手动建档的预约，可标记状态、可一键生成出片策划。</div>
         <div id="bookings-list" data-page-node-id="CmYhs9maHkcExCM0OlaZiG"></div>
       </section>
 
@@ -6712,7 +6721,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.86</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.87</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7315,7 +7324,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="6.86";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="6.87";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 const SYNC_KEY="xiaoyu_sync_cfg";
 let syncCfg=loadSyncCfg();
 
@@ -7882,7 +7891,7 @@ const TAB_TITLES={
   idea:{title:"💡 灵感收集",sub:"摄影创作 · 按我的器材 × 婚礼跟拍场景收集 · 拍前现成参考"},
   schedule:{title:"📅 排程日历",sub:"全局常驻 · 拍摄安排 · 策划节点 · 学习计划 · 生活提醒"},
   works:{title:"📷 我的作品",sub:"摄影创作 · 上传作品 · 标记客片 · 同步客户画廊"},
-  bookings:{title:"📩 客户预约",sub:"婚礼摄影师 · 婚礼、订婚、领证、生日 · 用心记录独一无二的瞬间"},
+  bookings:{title:"📩 事务管理 · 客户预约",sub:"婚礼摄影师 · 婚礼、订婚、领证、生日 · 用心记录独一无二的瞬间"},
   shoot:{title:"🎬 出片策划",sub:"接单交付 · 按订单自动出设备清单 + 拍摄角度 + 精修配额"},
   ops:{title:"📊 运营KPI周结",sub:"项目运营 · 案场接待40% + 线上留电40% + 新媒体六项20% 周结算"}
 };
@@ -7938,8 +7947,14 @@ function navGroupsExpandAll(expand){
   var st=navGroupState(); Object.keys(st).forEach(function(k){ st[k]=!expand; }); navGroupSave(st);
   navGroupsApply();
 }
+function setJobSubTab(which){ switchTab(which==="bookings"?"bookings":"job"); }
 function switchTab(t){
   curTab=t;
+  /* v6.87：客户预约并入事务管理，子标签随视图同步高亮 */
+  if(t==="job"||t==="bookings"){
+    var _jst=t==="bookings"?"bookings":"jobs";
+    document.querySelectorAll("#job-subtabs .ptab").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-sub")===_jst);});
+  }
   try{document.body.setAttribute("data-tab",t);}catch(e){}
   document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.nav===t));
   try{ if(typeof navGroupSync==="function")navGroupSync(t); }catch(e){}
@@ -14628,31 +14643,12 @@ function bkCardHTML(b,opt){
     + (acts?('<div class="bk-acts">'+acts+'</div>'):'')
   + '</div>';
 }
+/* v6.87：小程序预约已停用——保留函数以兼容历史回归，不再访问云端 Gist */
 async function loadBookingsWeb(){
-  const box=document.getElementById("bookings-list");
-  if(!box){ return; }
-  if(!ghToken){ box.innerHTML='<div class="works-hint">请先在 ⚙设置→账号 中填写 GitHub 令牌，再查看客户预约。</div>'; return; }
-  box.innerHTML='<div class="works-hint">加载中…</div>';
-  try{
-    const list=await ghReq("/gists?per_page=100");
-    const desc="🐟小鱼工作台-客户预约";
-    const m=(list||[]).filter(g=>g.description===desc).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
-    if(!m.length){ box.innerHTML='<div class="works-hint">暂无预约。客户在客户端提交后会显示在这里。</div>'; return; }
-    const g=await ghReq("/gists/"+m[0].id);
-    const fn=Object.keys(g.files)[0];
-    const arr=fn&&g.files[fn].content?JSON.parse(g.files[fn].content):[];
-    if(!arr.length){ box.innerHTML='<div class="works-hint">暂无预约。</div>'; return; }
-    /* 保留原始下标，避免排序后显示顺序与数组下标错配导致点错预约 */
-    const sorted=arr.map((b,idx)=>({b,idx})).sort((x,y)=>new Date(y.b.createdAt)-new Date(x.b.createdAt));
-    box.innerHTML=sorted.map(({b,idx})=>bkCardHTML(b,{
-      badge: b.status==='done'?'已联系':'新预约',
-      badgeCls: b.status==='done'?'done':'new',
-      done: b.status==='done',
-      src: '📩 客户提交',
-      acts: [{label: b.status==='done'?'标记未联系':'标记已联系', cls: b.status==='done'?'':'on',
-              onclick: "markBookingWeb("+idx+",'"+(b.status==='done'?'new':'done')+"')"}]
-    })).join("");
-  }catch(e){ box.innerHTML='<div class="works-hint">读取失败：'+esc(e.message)+'</div>'; }
+  var box=document.getElementById("bookings-list");
+  if(!box)return;
+  var msg=document.getElementById("bk-cloud-msg");
+  if(msg)msg.textContent="小程序预约已停用，云端暂无新预约；当前只显示本机建档预约。";
 }
 async function markBookingWeb(i,status){
   try{
@@ -14780,43 +14776,9 @@ async function renderBookings(){
       ]
     });
   }).join('');
-  /* v6.46：本机预约先落地渲染，云端结果到了再追加 —— 云端慢或无网时列表不会再一片空白 */
-  box.innerHTML=localHtml
-    + (ghToken?'<div class="works-hint" id="bk-cloud-msg">云端预约加载中…</div>'
-              :'<div class="works-hint">'+esc(localHtml?'未配置 GitHub 令牌：配置后可同步客户小程序提交的预约。':'还没有预约。点「＋ 新建预约」登记，或配置令牌同步客户小程序提交的预约。')+'</div>');
-  if(!ghToken) return;
-  var msg=document.getElementById('bk-cloud-msg');
-  /* 云端偶有长时间无响应：8 秒后把「加载中」换成可重试的提示，避免永远转圈 */
-  var cloudTimer=setTimeout(function(){
-    var m2=document.getElementById('bk-cloud-msg');
-    if(m2) m2.textContent='云端暂无响应（不影响本机预约），可点右上角「刷新」重试。';
-  },8000);
-  try{
-    var list=await ghReq('/gists?per_page=100');var desc='🐟小鱼工作台-客户预约';
-    var m=(list||[]).filter(function(g){return g.description===desc;}).sort(function(a,b){return new Date(b.updated_at)-new Date(a.updated_at);});
-    var cloudHtml='';
-    if(m.length){var g=await ghReq('/gists/'+m[0].id);var fn=Object.keys(g.files)[0];var arr=fn&&g.files[fn].content?JSON.parse(g.files[fn].content):[];
-      var sorted=arr.map(function(b,idx){return {b:b,idx:idx};}).sort(function(x,y){return new Date(y.b.createdAt)-new Date(x.b.createdAt);});
-      cloudHtml=sorted.map(function(o){var b=o.b,idx=o.idx;
-        return bkCardHTML(b,{
-          badge: b.status==='done'?'已联系':'新预约',
-          badgeCls: b.status==='done'?'done':'new',
-          done: b.status==='done',
-          src: '📩 客户提交',
-          acts: [{label: b.status==='done'?'标记未联系':'标记已联系', cls: b.status==='done'?'':'on',
-                  onclick: "markBookingWeb("+idx+",'"+(b.status==='done'?'new':'done')+"')"}]
-        });
-      }).join('');
-    }
-    if(msg) msg.remove();
-    clearTimeout(cloudTimer);
-    if(cloudHtml) box.insertAdjacentHTML('beforeend', cloudHtml);
-    else box.insertAdjacentHTML('beforeend','<div class="works-hint">云端暂无预约。</div>');
-  }catch(e){
-    clearTimeout(cloudTimer);
-    if(msg) msg.textContent='云端预约读取失败：'+e.message;
-    else box.insertAdjacentHTML('beforeend','<div class="works-hint">云端预约读取失败：'+esc(e.message)+'</div>');
-  }
+  /* v6.87：小程序预约停用，只显示本机建档预约；loadBookingsWeb 保留为兼容桩 */
+  box.innerHTML=localHtml+'<div class="works-hint" id="bk-cloud-msg">小程序预约已停用，云端暂无新预约；当前只显示本机建档预约。</div>';
+  return;
 }
 function saveProjAlias(){var v=(document.getElementById('proj-alias').value||'').trim();localStorage.setItem('xiaoyu_proj_alias',v);applyProjAlias();}
 function applyProjAlias(){var a=localStorage.getItem('xiaoyu_proj_alias');var name=a?a:'项目运营';var lbl='💼 '+name;var e1=document.getElementById('nav-lbl-estate');if(e1)e1.textContent=name;var e2=document.getElementById('dash-biz-label');if(e2)e2.textContent=lbl;var e3=document.getElementById('page-subtitle');if(e3&&(curTab==='home'||curTab==='plan'))e3.textContent=name+'策划 · 任务追踪与进度管理';var e4=document.getElementById('about-pos');if(e4)e4.textContent=name+' + 摄影师工作台';var inp=document.getElementById('proj-alias');if(inp&&!inp.value&&a)inp.value=a;}
