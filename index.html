@@ -5647,7 +5647,7 @@ window.QRCode = {
 
     <div class="sidebar-footer" data-page-node-id="rERjelEKUWUuFfUpxkypFY">
       <div class="sf-row" data-page-node-id="JFcsaC8aGq4O1Tvao8zEjw">
-        <div class="sf-sync" onclick="openSyncSetup()" title="云同步设置" data-page-node-id="I0p6fRoaTHSNt0lXJUVmEp">
+        <div class="sf-sync" onclick="openCloudSetup686()" title="云同步设置（GitHub）" data-page-node-id="I0p6fRoaTHSNt0lXJUVmEp">
           <span class="dot" id="sf-dot" data-page-node-id="UO4DrYijdffsA2XQ3bILKN"></span><span id="sync-text-side" data-page-node-id="7ufieXtU40PgvtLgo4XaQq">未开启</span>
         </div>
         <div class="sf-settings" onclick="openSettings()" title="设置" data-page-node-id="Aac2gnBegELR06PsBr8BC3">⚙ 设置</div>
@@ -6581,7 +6581,7 @@ window.QRCode = {
             </div>
 
             <!-- ☁ 云端账号 -->
-            <div class="sett-sect" data-page-node-id="3UzMdoEyHjBXrjydCPE6NJ">
+            <div class="sett-sect" id="cloud-account-section" data-page-node-id="3UzMdoEyHjBXrjydCPE6NJ">
               <h4 data-page-node-id="QN0LBxXGOED26GxAK505ps"><span class="sect-icon" data-page-node-id="uO1CYhmac0mbvRNrch46Kf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="QxT7aFwpAKeAuXEfDrsqMG"><path d="M7 18a4 4 0 010-8 5 5 0 019.6-1.3A3.5 3.5 0 0117 18H7z" data-page-node-id="KAoEvHPYG2LhuSXCPwbAly"/></svg></span> 云端账号</h4>
 
               <!-- 状态栏 -->
@@ -6712,7 +6712,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.85</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.86</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7315,7 +7315,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="6.85";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="6.86";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 const SYNC_KEY="xiaoyu_sync_cfg";
 let syncCfg=loadSyncCfg();
 
@@ -16011,23 +16011,21 @@ async function syncNow(){
   await syncPull();
 }
 
-/* 云同步设置弹窗 */
-function openSyncSetup(){
-  const m=document.getElementById("sync-modal");
-  const p=syncCfg.provider||"jsonbin";
-  document.querySelectorAll('input[name="sync-provider"]').forEach(r=>{r.checked=(r.value===p);});
-  document.getElementById("sync-key").value=syncCfg.apiKey||"";
-  document.getElementById("sync-bin").value=syncCfg.binId||"";
-  document.getElementById("sync-gitee-token").value=syncCfg.giteeToken||"";
-  document.getElementById("sync-gitee-repo").value=syncCfg.giteeRepo||"";
-  document.getElementById("sync-gitee-path").value=syncCfg.giteePath||"data.json";
-  document.getElementById("prov-jsonbin").style.display=(p==="jsonbin")?"block":"none";
-  document.getElementById("prov-gitee").style.display=(p==="gitee")?"block":"none";
-  const msg=document.getElementById("sync-msg");
-  msg.textContent=syncCfg.enabled?"当前已开启云同步（"+(p==="gitee"?"Gitee":"JSONBin")+"），可重新保存或关闭。":"";
-  msg.style.color="var(--muted)";
-  m.style.display="flex";
+/* v6.86：左下角云同步状态 → 现行 GitHub 云端账号设置（旧 JSONBin/Gitee 弹窗停用） */
+function openCloudSetup686(){
+  openSettings();
+  try{
+    requestAnimationFrame(function(){
+      var sec=document.getElementById("cloud-account-section");
+      var sc=document.querySelector("#settings-modal .settings-sections");
+      if(sec&&sc){
+        var top=(sec.offsetTop||0)-(sc.offsetTop||0)-12;
+        sc.scrollTop=top>0?top:0;
+      }
+    });
+  }catch(e){}
 }
+function openSyncSetup(){ openCloudSetup686(); }
 function switchSyncProv(v){
   document.getElementById("prov-jsonbin").style.display=(v==="jsonbin")?"block":"none";
   document.getElementById("prov-gitee").style.display=(v==="gitee")?"block":"none";
