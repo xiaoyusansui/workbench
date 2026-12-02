@@ -1092,6 +1092,7 @@
   .sync-status .dot.syncing{background:var(--gold);animation:pulse 1s infinite}
   .sync-status .dot.err{background:var(--coral)}
   .sync-status .dot.pending{background:var(--amber)}   /* v6.75：编辑中跳过拉取，待同步 */
+  .sync-status .dot.conflict{background:var(--amber)}  /* v7.00：冲突已安全保留本地，非故障 */
   .sync-prov{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px;padding:10px;background:var(--bg3);border-radius:var(--r-xs)}
   .sp-item{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);cursor:pointer}
   .sp-item input{accent-color:var(--gold)}
@@ -6741,7 +6742,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v6.99</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v7.00</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7344,7 +7345,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="6.99";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="7.00";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 /* v6.97 卸载说明：摄影热点 / 语音速记两个模块「只关入口、不删数据、不删函数、不删 DOM」。
    ① DB.hots 一旦删字段，旧版本页面推云会在三方合并里把热点数据静默抹掉（v6.95 教训）；
    ② loadAIVoiceCfg / ai-voice-* 配置被「灵感自动捕捉 / 骨架补齐 / URL 导入 Key」复用，删了直接白屏；
@@ -16209,13 +16210,14 @@ function timeStr(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${p
    问题：编辑窗口期/弹窗打开时 cloudPull 被跳过，但状态被刷成 ok「已同步」——
    明明没拉取，却告诉用户已同步。本模块定义独立的 pending 状态，
    让"跳过"与"真的同步成功"在文案、短标签、圆点颜色上都可区分。 */
-const SYNC_KINDS_675 = { NONE: 'none', OK: 'ok', SYNCING: 'syncing', PENDING: 'pending', ERR: 'err' };
+const SYNC_KINDS_675 = { NONE: 'none', OK: 'ok', SYNCING: 'syncing', PENDING: 'pending', CONFLICT: 'conflict', ERR: 'err' };
 const SYNC_SKIP_TEXT_675 = '编辑中，暂未同步';
 function syncShortLabel675(kind) {
   if (kind === 'none') return '未开启';
   if (kind === 'ok') return '已同步';
   if (kind === 'syncing') return '同步中…';
   if (kind === 'pending') return '待同步';
+  if (kind === 'conflict') return '已保留';   /* v7.00：冲突已安全保留本地，不是故障，别再显示「异常」吓用户 */
   return '异常';
 }
 function syncSideDotColor675(kind) {
@@ -16223,6 +16225,7 @@ function syncSideDotColor675(kind) {
   if (kind === 'err') return 'var(--coral)';
   if (kind === 'syncing') return 'var(--gold)';
   if (kind === 'pending') return 'var(--amber)';       /* 琥珀=等待/未确认，区别于绿色已同步、金色同步中 */
+  if (kind === 'conflict') return 'var(--amber)';      /* v7.00：冲突已保留本地=琥珀，与红色 err（真故障）区分 */
   return 'var(--muted2)';
 }
 function skipPullStatus675() { return { kind: SYNC_KINDS_675.PENDING, text: SYNC_SKIP_TEXT_675 }; }
@@ -16599,8 +16602,11 @@ async function cloudPull(){
       DB=adoptSafe685(merged,'cloudPull合并');localStorage.setItem(KEY,JSON.stringify(DB));renderAll();prefsAfterRemote678();
       const cf=(DB._conflicts||[]).length;
       if(cf){
-        setSyncStatus("err","已合并 "+cf+" 处冲突（保留本地）"+timeStr());
-        try{toast("检测到 "+cf+" 处同步冲突，已保留本地版本",'err');}catch(e){}
+        /* v7.00：冲突已按「保守保留本地」处理成功——这是保护动作不是故障，
+           之前误用 err（红点「异常」）吓到用户；现独立 conflict 状态（琥珀「已保留」），
+           真 err 留给云端读取失败/令牌失效等真故障。 */
+        setSyncStatus("conflict","已合并 "+cf+" 处冲突（保留本地）"+timeStr());
+        try{toast("检测到 "+cf+" 处同步冲突，已保留本地版本",'warn');}catch(e){}
       }
       /* 本地有改动或合并产生了新内容→推回云端，让另一端也收敛 */
       if(changedLocal||localTs>cloudTs){cloudPush();return false;}
