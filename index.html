@@ -6742,7 +6742,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v7.00</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v7.01</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7086,9 +7086,12 @@ function getStatuses(dept){
   return STATUS_MAP[group]||GENERIC_STATUSES;
 }
 
+/* v7.01：完成态单一来源。doneState() 的返回值必须全部在这里，否则点了「完成」
+   仍被判成未完成 → 逾期红字不消、统计卡把已完成算成未完成。 */
+const DONE_STATUSES_701 = ["已完成","已定稿","已签批","已入库","已验收","已确定","已付款","已打款","已会签","已结案","已发布","已收货","已协同","已交片","已结算","已进场","已完结"];
 function statusClass(s){
   s=(s||"").trim();
-  if(["已完成","已定稿","已签批","已入库","已验收","已确定","已付款","已打款","已会签","已结案","已发布","已收货","已协同"].includes(s)) return "st-done";
+  if(DONE_STATUSES_701.includes(s)) return "st-done";
   if(["进行中","制作中","设计中","修改中","采购中","签批中","策划中","撰稿中","剪辑中","拍摄中","安装中","审核中","请款中","审批中","会签中","财务复核","拟定中","已提资","排期中","已下单","需求沟通","方案撰写"].includes(s)) return "st-doing";
   if(["走流程","待定稿","待审核","待采购","待制作","待验收","待修改","待安装","待设计","待入库","待打款","已提交","待进场","待确认","待沟通","待邀约","待安排","待询价","已派单"," briefing","briefing","待开始","待呈报"].includes(s)) return "st-flow";
   if(s==="-"||s==="") return "st-none";
@@ -7096,7 +7099,7 @@ function statusClass(s){
 }
 function statusGroup(s){
   s=(s||"").trim();
-  if(["已完成","已定稿","已签批","已入库","已验收","已确定","已付款","已打款","已会签","已结案","已发布","已收货","已协同"].includes(s)) return "done";
+  if(DONE_STATUSES_701.includes(s)) return "done";
   if(["进行中","制作中","设计中","修改中","采购中","签批中","策划中","撰稿中","剪辑中","拍摄中","安装中","审核中","请款中","审批中","会签中","财务复核","拟定中","已提资","排期中","已下单","需求沟通","方案撰写"].includes(s)) return "doing";
   if(["走流程","待定稿","待审核","待采购","待制作","待验收","待修改","待安装","待设计","待入库","待打款","已提交","待进场","待确认","待沟通","待邀约","待安排","待询价","已派单"," briefing","briefing","待开始","待呈报"].includes(s)) return "flow";
   return "todo";
@@ -7345,7 +7348,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="7.00";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="7.01";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 /* v6.97 卸载说明：摄影热点 / 语音速记两个模块「只关入口、不删数据、不删函数、不删 DOM」。
    ① DB.hots 一旦删字段，旧版本页面推云会在三方合并里把热点数据静默抹掉（v6.95 教训）；
    ② loadAIVoiceCfg / ai-voice-* 配置被「灵感自动捕捉 / 骨架补齐 / URL 导入 Key」复用，删了直接白屏；
@@ -8639,7 +8642,7 @@ function renderPlan(){
         <td><input class="cell-input" data-op="plan" data-i="${r._i}" data-f="t" value="${esc(r.t)}" onblur="onPlanTitleBlur(${r._i},this)"/></td>
         <td>${renderDeptCell(r.d,r._i)}</td>
         <td><select class="cell-input cell-status ${statusClass(r.s)}" data-op="plan" data-i="${r._i}" data-f="s"
-          onchange="DB.rows[${r._i}].s=this.value;save();this.className='cell-input cell-status '+statusClass(this.value)">
+          onchange="onPlanStatusChange(${r._i},this.value)">
           ${stList.map(s=>`<option ${s===r.s?"selected":""}>${s}</option>`).join("")}
         </select></td>
         <td><div class="datewrap"><input type="date" class="cell-input" data-op="plan" data-i="${r._i}" data-f="dt" value="${esc(r.dt)}"/>${overdue?'<span class="over">逾期</span>':''}</div></td>
@@ -9097,6 +9100,15 @@ function doneState(dept){
   if(dept==="印刷厂")return "已收货";
   if(dept==="媒体")return "已结案";
   return "已完成";
+}
+/* v7.01：状态下拉改完后必须重渲染整表——之前只改数据和 className，
+   「逾期」标签、统计卡、一键完成按钮都还是按旧状态生成的静态 HTML，
+   用户选了「已完成」却仍看见红字「逾期」。 */
+function onPlanStatusChange(i,v){
+  const r=DB.rows[i];if(!r)return;
+  r.s=v;
+  save();
+  renderPlan();
 }
 function toggleDone(i){
   const r=DB.rows[i];if(!r)return;
@@ -16232,6 +16244,7 @@ function skipPullStatus675() { return { kind: SYNC_KINDS_675.PENDING, text: SYNC
 function isPending675(kind) { return kind === SYNC_KINDS_675.PENDING; }
 function setSyncStatus(kind,text){
   window.__wbSyncKind=kind;window.__wbSyncText=text;  /* v6.61：记录真实同步结果，登录时不再无条件刷成"已同步" */
+  if(kind==="ok")window.__wbSyncErrKind=null;        /* v7.01：同步成功即清掉错误分类，避免下次登录误判令牌失效 */
   const dot=document.getElementById("sync-dot"),t=document.getElementById("sync-text");
   if(!dot)return;dot.className="dot "+kind;t.textContent=text;
   const st=document.getElementById("sync-text-side");if(st)st.textContent=syncShortLabel675(kind);
@@ -16533,22 +16546,41 @@ function b64encodeUtf8Repo(str){
   return btoa(bin);
 }
 async function repoWrite(obj){
-  /* 写入前先读一次拿最新 sha，避免并发覆盖导致 409；没有文件则不带 sha（新建） */
-  let sha=_syncFileSha;
-  try{
-    const chk=await fetch(GH_API+SYNC_REPO_API,{headers:{"Authorization":"token "+ghToken,"Accept":"application/vnd.github+json","User-Agent":"xiaoyu-workbench"}});
-    if(chk.status===200){const cj=await chk.json();sha=cj.sha||sha;}
-    else if(chk.status===404){sha=null;}
-  }catch(e){}
-  _syncFileSha=sha||null;
-  const body={message:"sync "+new Date().toISOString(),content:b64encodeUtf8Repo(JSON.stringify(obj))};
-  if(sha)body.sha=sha;
-  const r=await fetch(GH_API+SYNC_REPO_API,{method:"PUT",headers:{"Authorization":"token "+ghToken,"Accept":"application/vnd.github+json","Content-Type":"application/json","User-Agent":"xiaoyu-workbench"},body:JSON.stringify(body)});
-  if(r.status===401||r.status===403)throw new Error("令牌无权写入同步仓库，请检查令牌权限");
-  if(!r.ok){const t=await r.text().catch(function(){return "";});throw new Error("写入同步仓库失败 HTTP "+r.status+" "+t.slice(0,100));}
-  const j=await r.json();
-  if(j&&j.content&&j.content.sha)_syncFileSha=j.content.sha;
-  return true;
+  /* v7.01：409「workbench.json does not match <sha>」= 并发写入（三端/多标签同时保存，
+     或 GET 拿到 CDN 缓存的旧 sha），**不是令牌失效**。之前一次 409 就被标成 err，
+     登录逻辑又把所有 err 写死成「令牌失效，请重设令牌」，害用户白折腾。
+     修法：GET 带时间戳戳穿缓存；PUT 遇 409 重新取 sha 再写，最多 3 次。 */
+  const payload=JSON.stringify(obj);
+  for(let attempt=1;attempt<=3;attempt++){
+    let sha=null;
+    try{
+      const chk=await fetch(GH_API+SYNC_REPO_API+"?t="+Date.now()+"_"+attempt,{headers:{"Authorization":"token "+ghToken,"Accept":"application/vnd.github+json","User-Agent":"xiaoyu-workbench"}});
+      if(chk.status===200){const cj=await chk.json();sha=cj.sha||null;}
+      else if(chk.status===404){sha=null;}   /* 文件尚未创建，不带 sha 新建 */
+      else if(chk.status===401||chk.status===403)throw new Error("令牌无权访问同步仓库，请检查令牌权限 HTTP "+chk.status);
+      else throw new Error("读取同步仓库失败 HTTP "+chk.status);
+    }catch(e){ if(/令牌无权|读取同步仓库失败/.test(String(e&&e.message)))throw e; }
+    _syncFileSha=sha||null;
+    const body={message:"sync "+new Date().toISOString(),content:b64encodeUtf8Repo(payload)};
+    if(sha)body.sha=sha;
+    const r=await fetch(GH_API+SYNC_REPO_API,{method:"PUT",headers:{"Authorization":"token "+ghToken,"Accept":"application/vnd.github+json","Content-Type":"application/json","User-Agent":"xiaoyu-workbench"},body:JSON.stringify(body)});
+    if(r.status===409&&attempt<3){await new Promise(function(res){setTimeout(res,300*attempt);});continue;}
+    if(r.status===401||r.status===403)throw new Error("令牌无权写入同步仓库，请检查令牌权限 HTTP "+r.status);
+    if(!r.ok){const t=await r.text().catch(function(){return "";});throw new Error("写入同步仓库失败 HTTP "+r.status+" "+t.slice(0,100));}
+    const j=await r.json();
+    if(j&&j.content&&j.content.sha)_syncFileSha=j.content.sha;
+    return true;
+  }
+}
+/* v7.01：错误分类——只有 401/403/令牌类才是「令牌失效」，409 是并发冲突，其余是网络/读取失败。
+   不再让任何 err 都被登录逻辑写成「请重设令牌」。 */
+function cloudErrKind701(e){
+  if(!e)return "other";
+  if(e.cloudKind)return e.cloudKind;
+  const m=String(e.message||"");
+  if(/401|403|令牌|token|Bad credentials|Unauthorized|Forbidden/i.test(m))return "auth";
+  if(/409|does not match/i.test(m))return "conflict";
+  return "other";
 }
 
 /* ---- 云端读写 ---- */
@@ -16612,7 +16644,7 @@ async function cloudPull(){
       if(changedLocal||localTs>cloudTs){cloudPush();return false;}
       if(!cf)setSyncStatus("ok","云端已同步 "+timeStr());
       return true;}
-  }catch(e){setSyncStatus("err","云端读取失败："+e.message);}return false;}
+  }catch(e){window.__wbSyncErrKind=cloudErrKind701(e);setSyncStatus("err",window.__wbSyncErrKind==="auth"?"⚠ 令牌失效，云端未同步——请重设令牌":"云端读取失败："+e.message);}return false;}
 async function cloudPush(){
   if(!ghUser||!ghToken)return;
   try{
@@ -16634,7 +16666,20 @@ async function cloudPush(){
     }
     if(!DB._mb)DB._mb=makeSnapshot672(DB);
     setSyncStatus("ok","\u5DF2\u4FDD\u5B58\u5230\u4E91\u7AEF "+timeStr());
-  }catch(e){setSyncStatus("err","\u4E91\u7AEF\u4FDD\u5B58\u5931\u8D25："+e.message);}}
+  }catch(e){
+    /* v7.01：按错误类型说人话——409 是「多设备同时保存」的并发冲突、会自动重试，
+       绝不是令牌失效；只有 401/403 才提示重设令牌。 */
+    const k=cloudErrKind701(e);
+    window.__wbSyncErrKind=k;
+    const txt=k==="auth"?"⚠ 令牌失效，云端未同步——请重设令牌":
+              k==="conflict"?"云端写入冲突（多设备同时保存），已自动重试；稍后再试一次":
+              "云端保存失败："+(e&&e.message||"未知错误");
+    setSyncStatus("err",txt);
+    if(k==="conflict"&&!window.__wbRetry701){
+      window.__wbRetry701=1;
+      setTimeout(function(){window.__wbRetry701=0;try{cloudPush();}catch(_){}},4000);
+    }
+  }}
 
 /* ---- 登录墙 UI ---- */
 function showAuthGate(){
@@ -16698,13 +16743,19 @@ async function doLogin(email,pwd,msg){
   }
   localStorage.setItem(CLOUD_KEY_PREFIX+"user",JSON.stringify({email,pwdHash:await simpleHash(pwd),regTime:ghUser.regTime||new Date().toISOString()}));
   updateAccountUI();hideAuthGate();
-  /* v6.61：登录成功 ≠ 同步成功。云端读写若因令牌失效失败，状态保持红字并提示，不再假报"已同步"。 */
-  const cloudBad=window.__wbSyncKind==="err";
+  /* v6.61：登录成功 ≠ 同步成功。v7.01：但「同步失败」≠「令牌失效」——
+     只有 auth 类（401/403）才提示重设令牌；409 并发冲突/网络抖动只说暂时没同步成功、稍后自动重试。 */
+  const cloudTrouble=window.__wbSyncKind==="err";
+  const cloudBad=cloudTrouble&&window.__wbSyncErrKind==="auth";
   const pullSkipped=window.__wbSyncKind==="pending";
-  setSyncStatus(cloudBad?"err":pullSkipped?"pending":"ok",cloudBad?"\u26A0 令牌失效，云端未同步——请重设令牌":pullSkipped?"\u767B\u5F55\u6210\u529F\uFF0C\u6682\u672A\u540C\u6B65":"\u767B\u5F55\u6210\u529F\uFF01"+timeStr());
+  setSyncStatus(cloudTrouble?"err":pullSkipped?"pending":"ok",
+    cloudBad?"\u26A0 令牌失效，云端未同步——请重设令牌":
+    cloudTrouble?"云端暂时没同步成功，稍后会自动重试（本地数据已保存）":
+    pullSkipped?"\u767B\u5F55\u6210\u529F\uFF0C\u6682\u672A\u540C\u6B65":"\u767B\u5F55\u6210\u529F\uFF01"+timeStr());
   if(cloudBad){msg.textContent="\u767B\u5F55\u6210\u529F\uFF0C\u4F46\u4E91\u7AEF\u540C\u6B65\u5931\u8D25\uFF08\u4EE4\u724C\u65E0\u6548\uFF09\u2014\u2014\u8BF7\u5728\u8BBE\u7F6E\u91CC\u91CD\u65B0\u586B\u4EE4\u724C";msg.style.color="var(--coral)";}
+  else if(cloudTrouble){msg.textContent="登录成功，云端暂时没同步成功，稍后会自动重试（本地数据已保存，不会丢）";msg.style.color="var(--amber)";}
   else{msg.textContent="\u767B\u5F55\u6210\u529F\uFF01";msg.style.color="var(--green)";}
-  startCloudTimer();setTimeout(()=>hideAuthGate(),cloudBad?2500:800);}
+  startCloudTimer();setTimeout(()=>hideAuthGate(),cloudTrouble?2500:800);}
 async function afterLogin(session,label){}
 async function simpleHash(str){
   if(!checkCrypto("密码哈希计算"))throw new Error("crypto.subtle unavailable");
