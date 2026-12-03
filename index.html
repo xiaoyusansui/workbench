@@ -6743,7 +6743,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v7.02</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v7.03</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7349,7 +7349,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="7.02";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="7.03";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 /* v6.97 卸载说明：摄影热点 / 语音速记两个模块「只关入口、不删数据、不删函数、不删 DOM」。
    ① DB.hots 一旦删字段，旧版本页面推云会在三方合并里把热点数据静默抹掉（v6.95 教训）；
    ② loadAIVoiceCfg / ai-voice-* 配置被「灵感自动捕捉 / 骨架补齐 / URL 导入 Key」复用，删了直接白屏；
@@ -15845,11 +15845,24 @@ function h672(s) {
   return ('00000000' + h.toString(16)).slice(-8);
 }
 function eq672(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
-function stableKey672(coll, r, idx) {
+/* v7.03：同业务键的重复行按「第几次出现」编号，否则两条同名同日同板块的行
+   在合并/墓碑里被当成同一条，删掉一条后另一条还在 → 墓碑不记 → 云端副本灌回。 */
+function rowDupSeq672(baseKey, arr, idx) {
+  if (!arr || idx == null || idx < 0) return 1;
+  let n = 1;
+  for (let j = 0; j < idx; j++) {
+    const r = arr[j];
+    if (r && typeof r === 'object' && MERGE_KEYS_672.rows(r) === baseKey) n++;
+  }
+  return n;
+}
+function stableKey672(coll, r, idx, arr) {
   const f = MERGE_KEYS_672[coll];
   if (f && typeof r === 'object' && r) {
     const k = f(r);
-    if (k && k.replace(/\|/g, '').trim()) return coll + '#' + k;
+    if (k && k.replace(/\|/g, '').trim()) {
+      return coll + '#' + k + (coll === 'rows' && arr && idx != null ? '#' + rowDupSeq672(k, arr, idx) : '');
+    }
   }
   return coll + '@' + idx + '#' + h672(JSON.stringify(r));
 }
@@ -15869,9 +15882,10 @@ function mergeFields672(base, local, cloud, conflicts, path) {
 }
 function mergeArray672(coll, base, local, cloud, conflicts) {
   const bm = {}, lm = {}, cm = {}, order = [];
-  (base || []).forEach((r, i) => { const k = stableKey672(coll, r, i); bm[k] = r; order.push(k); });
-  (local || []).forEach((r, i) => { const k = stableKey672(coll, r, i); lm[k] = r; if (order.indexOf(k) < 0) order.push(k); });
-  (cloud || []).forEach((r, i) => { const k = stableKey672(coll, r, i); cm[k] = r; if (order.indexOf(k) < 0) order.push(k); });
+  const bArr = base || [], lArr = local || [], cArr = cloud || [];
+  bArr.forEach((r, i) => { const k = stableKey672(coll, r, i, bArr); bm[k] = r; order.push(k); });
+  lArr.forEach((r, i) => { const k = stableKey672(coll, r, i, lArr); lm[k] = r; if (order.indexOf(k) < 0) order.push(k); });
+  cArr.forEach((r, i) => { const k = stableKey672(coll, r, i, cArr); cm[k] = r; if (order.indexOf(k) < 0) order.push(k); });
   const out = [];
   order.forEach(k => {
     const b = bm[k], l = lm[k], c = cm[k];
@@ -15883,13 +15897,17 @@ function mergeArray672(coll, base, local, cloud, conflicts) {
       else if (eq672(l, c)) out.push(l);
       else out.push(mergeFields672(b, l, c, conflicts, k));
     } else if (b && !l && c) {
-      if (!eq672(c, b)) { conflicts.push({ path: k, type: 'delete_vs_edit', local: null, cloud: c }); out.push(c); }
+      /* v7.03：本地已删（墓碑在）时，云端那条即使被改过也不能复活 */
+      var _tc0=_mergeTombs685||{};
+      var _del0=isRowDeleted685(coll, c, _tc0.local, bArr, bArr.indexOf(b)) || isRowDeleted685(coll, c, _tc0.cloud, cArr, cArr.indexOf(c));
+      if (_del0) { conflicts.push({ path: k, type: 'deleted_tombstone', local: null, cloud: c }); }
+      else if (!eq672(c, b)) { conflicts.push({ path: k, type: 'delete_vs_edit', local: null, cloud: c }); out.push(c); }
     } else if (b && l && !c) {
       /* v6.84/v6.85：云端缺失 ≠ 用户删除。旧快照覆盖云端时曾静默抹掉本地新单。
          真删除必须有墓碑证据（_delTomb685 统一墓碑 / 专用墓碑）；无墓碑则保守保留本地。 */
       /* 墓碑上下文由 threeWayMerge672 设置（local/cloud 在此处是数组，需完整 db 才能查墓碑） */
       var _tctx=_mergeTombs685||{};
-      if (isRowDeleted685(coll, l, _tctx.local) || isRowDeleted685(coll, l, _tctx.cloud)) {
+      if (isRowDeleted685(coll, l, _tctx.local, lArr, lArr.indexOf(l)) || isRowDeleted685(coll, l, _tctx.cloud, cArr, -1)) {
         /* 有墓碑 → 真删除，不 push（尊重删除） */
       } else {
         conflicts.push({ path: k, type: 'cloud_missing_keep_local', local: l, cloud: null });
@@ -16020,7 +16038,7 @@ function isDeleted685(coll, row, db) {
    墓碑只存 {coll,key,ts}，体积小；key 用集合业务键。 */
 const DEL_TOMB_KEY_685 = '_delTomb685';
 const DEL_TOMB_MAX_AGE_685 = 90 * 24 * 3600 * 1000;  /* 90 天后墓碑失效，防止无限增长 */
-function tombKeyFor685(coll, row) {
+function tombKeyFor685(coll, row, arr, idx) {
   const DK = {
     rows: r => String(r.dt || r.date || '') + '|' + String(r.b || '') + '|' + String(r.t || ''),
     gears: r => String(r.name || ''),
@@ -16037,7 +16055,10 @@ function tombKeyFor685(coll, row) {
   const f = DK[coll];
   if (!f || !row || typeof row !== 'object') return null;
   const k = f(row);
-  return (k && k.replace(/\|/g, '').trim()) ? k : null;
+  if (!k || !k.replace(/\|/g, '').trim()) return null;
+  /* v7.03：重复行按出现序号区分，否则同名同日同板块的两条只能记一条墓碑，
+     删掉其中一条后另一条仍在 → 不记墓碑 → 云端副本合并时复活。 */
+  return (coll === 'rows' && arr && idx != null) ? k + '#' + rowDupSeq672(k, arr, idx) : k;
 }
 /* 对比 oldDb/newDb，返回新的墓碑数组（含新增删除 + 保留近期旧的）。无变化返回 null。 */
 function syncDelTombs685(oldDb, newDb, now) {
@@ -16049,9 +16070,10 @@ function syncDelTombs685(oldDb, newDb, now) {
     if (!Array.isArray(oldDb[coll])) return;
     if (!Array.isArray(newDb[coll])) return;   /* 集合整体消失不算逐条删除，跳过 */
     const newKeys = {};
-    newDb[coll].forEach(r => { const k = tombKeyFor685(coll, r); if (k) newKeys[k] = 1; });
-    oldDb[coll].forEach(r => {
-      const k = tombKeyFor685(coll, r);
+    const nArr = newDb[coll], oArr = oldDb[coll];
+    nArr.forEach((r, i) => { const k = tombKeyFor685(coll, r, nArr, i); if (k) newKeys[k] = 1; });
+    oArr.forEach((r, i) => {
+      const k = tombKeyFor685(coll, r, oArr, i);
       if (!k || newKeys[k]) return;
       /* 旧有、新无 → 被删除，记墓碑（按 coll+key 去重） */
       const idx = arr.findIndex(t => t && t.coll === coll && t.key === k);
@@ -16065,12 +16087,14 @@ function syncDelTombs685(oldDb, newDb, now) {
   return changed ? kept : (arr.length ? arr : null);
 }
 /* 判断某条记录是否已被任何人删除（统一墓碑 + 专用墓碑） */
-function isRowDeleted685(coll, row, db) {
-  const k = tombKeyFor685(coll, row);
+function isRowDeleted685(coll, row, db, arr, idx) {
+  const k = tombKeyFor685(coll, row, arr, idx);
+  const base = tombKeyFor685(coll, row);
   if (!k) return false;
   const db2 = db || {};
   const uni = Array.isArray(db2[DEL_TOMB_KEY_685]) ? db2[DEL_TOMB_KEY_685] : [];
-  if (uni.some(t => t && t.coll === coll && t.key === k)) return true;
+  /* 带序号的新墓碑优先；旧墓碑（无序号）仍认，保证历史数据不失效 */
+  if (uni.some(t => t && t.coll === coll && (t.key === k || t.key === base))) return true;
   return isDeleted685(coll, row, db2);   /* 兼容 v6.74/v6.84 专用墓碑 */
 }
 
@@ -16158,17 +16182,27 @@ function guardAdopt685(localDb, remoteDb, opts) {
     const rArr = Array.isArray(out[coll]) ? out[coll] : [];
     const rKeys = {};
     rArr.forEach(r => { const k = kf(r); if (k) rKeys[k] = 1; });
-    lArr.forEach(row => {
+    lArr.forEach((row, li) => {
       const k = kf(row);
       if (!k || rKeys[k]) return;                  /* 远程已有 → 不抢救 */
-      if (isRowDeleted685(coll, row, localDb)) return; /* 有墓碑 → 真删除，尊重 */
-      if (isRowDeleted685(coll, row, remoteDb)) return;/* 远端有墓碑 → 真删除 */
+      if (isRowDeleted685(coll, row, localDb, lArr, li)) return; /* 有墓碑 → 真删除，尊重 */
+      if (isRowDeleted685(coll, row, remoteDb, remoteDb[coll], (remoteDb[coll] || []).indexOf(row))) return;/* 远端有墓碑 → 真删除 */
       out[coll] = out[coll] || [];
       out[coll].push(JSON.parse(JSON.stringify(row)));
       rKeys[k] = 1;
       rescued.push({ coll: coll, name: k });
     });
   });
+  /* v7.03：落地前再按本地墓碑过滤一遍重复行。直接采用云端快照的旧路径
+     （gitee/jsonbin / cloudPull无基线）不经过三方合并，这里必须兜住，
+     否则用户删掉的重复项会被云端原样带回。序号口径与墓碑写入一致。 */
+  try {
+    colls.forEach(function(coll){
+      if (!Array.isArray(out[coll]) || !Array.isArray(localDb[coll])) return;
+      var filtered = out[coll].filter(function(row, i){ return !isRowDeleted685(coll, row, localDb, out[coll], i); });
+      if (filtered.length !== out[coll].length) out[coll] = filtered;
+    });
+  } catch(e) {}
   return { data: out, rescued: rescued, count: rescued.length };
 }
 
