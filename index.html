@@ -3250,6 +3250,46 @@ body[data-tab="job"] #job-subtabs,body[data-tab="bookings"] #job-subtabs{display
     border-color:rgba(176,122,46,.22)}
   /* 内容区：子标签搬走后，第一块内容上边距收紧 */
   #panel-plan > #plan-tab-plan{margin-top:2px}
+
+  /* ====== v7.12 iPhone / iPad 响应式触控与可读性优化（纯 CSS 增量，零逻辑改动） ======
+     放在样式表最后，同特异性靠后覆盖；桌面端(>1366px)完全不命中，样式零变化。
+     ① 工具条按钮在窄屏被 flex:1 压成竖排 → 禁止挤压、保证最小触控高度；
+     ② fstat-btn / qview / 批量条按钮 21~28px 偏小 → 统一抬到 >=40px；
+     ③ 手机卡片星标/操作按钮 32~38px → 抬到 44px（iOS 推荐触控目标）；
+     ④ 表单输入 15px 防 iOS 自动缩放，>600px 平板保持两列卡片但加大间距。 */
+  @media(max-width:834px){
+    .toolbar .btn,.toolbar .btn.ghost{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:10px 12px;font-size:13px}
+    .toolbar input[type=text],.toolbar select{flex:1 1 100%;min-height:42px;font-size:16px}
+    .fstat-btn{min-height:40px;padding:9px 12px;display:inline-flex;align-items:center;font-size:13px;white-space:nowrap}
+    .qview button{min-height:40px;padding:9px 6px;font-size:13px;white-space:nowrap}
+    #plan-bulk-bar button{min-height:40px;padding:9px 10px;font-size:13px;white-space:nowrap}
+    .pm-rate{padding:4px 2px}
+    .pm-rate .sr{display:inline-block;width:22px;height:34px;font-size:18px;line-height:34px}
+    .pm-actions .act-btn,.pm-actions .del{width:44px;height:44px}
+    #plan-mobile-list .plan-chk{width:20px;height:20px;margin-right:10px}
+    .pm-header{gap:8px;padding:12px}
+    .pm-title{font-size:15px}
+  }
+  @media(min-width:835px) and (max-width:1366px){
+    .toolbar .btn,.toolbar .btn.ghost{white-space:nowrap;min-height:40px;padding:10px 12px;font-size:13px}
+    .fstat-btn{min-height:40px;padding:9px 12px;font-size:13px;display:inline-flex;align-items:center;white-space:nowrap}
+    .qview button{min-height:40px;padding:9px 6px;font-size:13px;white-space:nowrap}
+    #plan-bulk-bar button{min-height:40px;padding:9px 10px;font-size:13px;white-space:nowrap}
+    .pm-rate{padding:4px 2px}
+    .pm-rate .sr{display:inline-block;width:20px;height:32px;font-size:17px;line-height:32px}
+    .pm-actions .act-btn,.pm-actions .del{width:44px;height:44px}
+    .plan-mobile-list{gap:14px}
+  }
+  /* v7.12b：平板宽度充足，搜索框与下拉同行，避免工具栏被拉成 5 行 */
+  .fstat-btn{flex:0 0 auto}
+  @media(min-width:600px) and (max-width:834px){
+    .toolbar input[type=text]{flex:1 1 auto;min-width:180px}
+    .toolbar select{flex:0 0 auto;min-width:130px}
+  }
+  @media(min-width:835px) and (max-width:1366px){
+    .toolbar input[type=text]{flex:1 1 auto;min-width:200px}
+    .toolbar select{flex:0 0 auto;min-width:140px}
+  }
 </style>
 <script>
   /* 主题初始化：渲染前读取本地偏好，避免白屏闪烁 */
