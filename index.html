@@ -8656,8 +8656,10 @@ function fillBanPlan(){
   sel.innerHTML='<option value="">全部板块</option>'+BANKUAI_PLAN.map(b=>`<option ${b===cur?"selected":""}>${b}</option>`).join("");
 }
 function renderPlan(){
-  /* v7.09：工具条「全部进度」保持原位（红框外不变）；这里只同步表头新增的勾选按钮 */
-  try{syncColFilterBtns();}catch(e){}
+  /* v7.10：工具条「全部进度」保持原位（红框外不变）；这里只同步表头新增的勾选按钮。
+     四个浮层必须挂在 body 下：.tblwrap 的 backdrop-filter 会让 fixed 子元素相对它定位，
+     导致浮层按视口坐标算出后实际跑到屏幕外，看起来「点不开」。 */
+  try{planMoveColPopsToBody();syncColFilterBtns();}catch(e){}
   if(typeof renderPlanTemplatesBar==='function')renderPlanTemplatesBar();
   const today=new Date();today.setHours(0,0,0,0);
   const periodR=periodRange(PERIOD_ANCHOR);
@@ -9034,6 +9036,12 @@ function focusPlanRow(i){
    只在红框表头区域「新增」勾选式筛选；工具条原有「全部进度」多选保持原位、原功能不变。
    表头各列独立存 COL_FILTER，与工具条筛选取 AND。 */
 var COL_FILTER={b:new Set(),d:new Set(),s:new Set(),dt:new Set()};
+function planMoveColPopsToBody(){
+  ["b","d","s","dt"].forEach(function(k){
+    var pop=document.getElementById("col-"+k+"-pop");
+    if(pop&&pop.parentNode!==document.body)document.body.appendChild(pop);
+  });
+}
 var COL_DT_LABEL709={overdue:"已逾期",today:"今天",week:"未来7天",none:"无日期",later:"更晚"};
 function colFilterOptionLabel709(k,v){
   if(k==="dt")return COL_DT_LABEL709[v]||v;
@@ -9111,7 +9119,7 @@ function onFstatChange(){
 /* 点浮层外收起 */
 document.addEventListener("click",function(e){
   var inAny=false;
-  ["fstat-wrap","col-b-wrap","col-d-wrap","col-s-wrap","col-dt-wrap"].forEach(function(id){var w=document.getElementById(id);if(w&&w.contains(e.target))inAny=true;});
+  ["fstat-wrap","col-b-wrap","col-d-wrap","col-s-wrap","col-dt-wrap","col-b-pop","col-d-pop","col-s-pop","col-dt-pop"].forEach(function(id){var w=document.getElementById(id);if(w&&w.contains(e.target))inAny=true;});
   if(!inAny){toggleFstatPop(false);try{["b","d","s","dt"].forEach(function(k){toggleColFilter(k,false);});}catch(err){}}
 });
 function setQuickView(v,el){
