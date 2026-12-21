@@ -15938,6 +15938,36 @@ function pickBase672(local, cloud) {
   return (Number(a._ts) || 0) >= (Number(b._ts) || 0) ? a : b;
 }
 let _mergeTombs685 = null;   /* v6.85：当前合并的墓碑上下文（local/cloud 完整 db） */
+
+/* ===== v7.04 完成态单调保护 =====
+   实证根因：云端旧快照/旧设备把「已完成」推回「未启动」时，mergeArray672 的
+   b&&l&&c 分支把「云端与基线不同」误判成云端新编辑，整行采云端（不走字段级
+   判定），且该分支不记冲突——用户点「完成」后一次同步，逾期红字静默回来。
+   仿 v6.95 lunarVerified 保守保留模式：只补回合并/落地结果中仍存在的行
+   （墓碑已过滤），不动核心合并判定，不复活已删行，不产生冲突噪音。
+   纯引擎 _merge_engine672.js 同口径。 */
+function restoreDone704(localRows, outRows) {
+  if (!Array.isArray(localRows) || !Array.isArray(outRows)) return 0;
+  var doneMap = {}, n = 0;
+  localRows.forEach(function(r){
+    if(!r || typeof r!=='object')return;
+    var s=String(r.s||'').trim();
+    if(DONE_STATUSES_701.indexOf(s)<0)return;
+    var k=String(r.dt||r.date||'')+'|'+String(r.b||'')+'|'+String(r.t||'');
+    if(!k.replace(/\|/g,'').trim())return;
+    doneMap[k]=s;
+  });
+  outRows.forEach(function(r){
+    if(!r||typeof r!=='object')return;
+    var s=String(r.s||'').trim();
+    if(DONE_STATUSES_701.indexOf(s)>=0)return;
+    var k=String(r.dt||r.date||'')+'|'+String(r.b||'')+'|'+String(r.t||'');
+    var d=doneMap[k];
+    if(!d)return;
+    r.s=d; n++;
+  });
+  return n;
+}
 function threeWayMerge672(base, local, cloud) {
   const conflicts = [];
   _mergeTombs685 = { local: local, cloud: cloud };  /* 供 mergeArray672 查墓碑 */
@@ -16004,6 +16034,8 @@ function threeWayMerge672(base, local, cloud) {
       });
     }
   } catch(e) {}
+  /* v7.04：合并结果落地前补回完成态，杜绝云端旧状态静默回退 */
+  try{restoreDone704(local.rows,out.rows);}catch(e){}
   out._conflicts = conflicts;
   out._mb = makeSnapshot672(out);
   return out;
@@ -16203,6 +16235,8 @@ function guardAdopt685(localDb, remoteDb, opts) {
       if (filtered.length !== out[coll].length) out[coll] = filtered;
     });
   } catch(e) {}
+  /* v7.04：直采云端（无基线/jsonbin/gitee）不经三方合并，这里同样补回完成态 */
+  try{restoreDone704(localDb&&localDb.rows,out.rows);}catch(e){}
   return { data: out, rescued: rescued, count: rescued.length };
 }
 
