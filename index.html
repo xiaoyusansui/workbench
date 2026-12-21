@@ -506,6 +506,9 @@
   #plan-table-wrap tbody td{padding:11px 12px;line-height:1.55}
   #plan-table-wrap tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
   #plan-table-wrap tbody tr:hover{background:rgba(212,165,116,.07)}
+  /* ===== v7.07 板块列宽度保护：该列无 min-width 时会被其它设了下限的列挤到 54px，
+     下拉框只剩 30px，板块名显示不全（并非折叠/展开状态逻辑问题） ===== */
+  #plan-table-wrap th:nth-child(3),#plan-table-wrap td:nth-child(3){min-width:130px}
   #plan-table-wrap th:nth-child(4),#plan-table-wrap td:nth-child(4){min-width:230px}
   #plan-table-wrap th:nth-child(8),#plan-table-wrap td:nth-child(8){min-width:220px;max-width:380px}
   #plan-table-wrap .cell-note{line-height:1.6;font-size:12.5px}
