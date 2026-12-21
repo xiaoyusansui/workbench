@@ -302,7 +302,7 @@
   .fstat-wrap{position:relative}
   .fstat-btn{cursor:pointer;user-select:none}
   .fstat-btn::after{content:" ▾";font-size:10px;color:var(--muted2)}
-  .fstat-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:60;
+  .fstat-pop{display:none;position:fixed;z-index:200;
     background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius-xs);
     box-shadow:var(--sh-3);padding:6px;min-width:132px}
   .fstat-pop.open{display:block}
@@ -310,6 +310,18 @@
     font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
   .fstat-pop label:hover{background:var(--surface-hover)}
   .fstat-pop input{accent-color:var(--gold);cursor:pointer;width:15px;height:15px;margin:0}
+  /* ===== v7.08 表头列多选：板块 / 对接 / 进度（浮层 fixed，避开 tblwrap 横向裁剪） ===== */
+  .col-filter-wrap{position:relative;display:inline-block;margin-left:6px}
+  .col-filter-btn{cursor:pointer;background:var(--bg3);border:1px solid var(--glass-border);border-radius:var(--r-xs);
+    color:var(--muted2);font-size:11px;padding:2px 6px;white-space:nowrap;font-weight:600}
+  .col-filter-btn:hover{border-color:var(--gold);color:var(--gold)}
+  .col-filter-pop{display:none;position:fixed;z-index:200;min-width:180px;max-height:300px;overflow-y:auto;
+    padding:5px;background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--r-xs);box-shadow:var(--sh-3)}
+  .col-filter-pop.open{display:block}
+  .col-filter-pop label{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:var(--r-xs);
+    font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
+  .col-filter-pop label:hover{background:var(--surface-hover)}
+  .col-filter-pop input{accent-color:var(--gold);cursor:pointer;width:14px;height:14px;margin:0}
 
   /* v6.10 已完成折叠区 */
   #done-fold{padding:10px 16px}
@@ -5892,8 +5904,8 @@ window.QRCode = {
 
         <div class="tblwrap" id="plan-table-wrap" data-page-node-id="EermSYpDYbqeZ69yTw1LXB"><table data-page-node-id="4KZ8sHRM4LZBpLmR4lTBlu">
           <thead data-page-node-id="UnIh2sVGWcJhGEFDFpEz77"><tr data-page-node-id="WdzkB54EL1LzxuCSmBKXND">
-            <th style="width:46px" data-page-node-id="Bd7T8lmUh2jFJNkXvfckFJ" title="全选 / 取消全选"><input type="checkbox" id="plan-sel-all" class="plan-chk" onchange="planSelectAll(this.checked)" title="全选 / 取消全选"/><span style="font-size:11px;color:var(--muted)">#</span></th><th style="width:86px;color:#f1c40f" title="星标：点第几颗就给几颗（1~5 颗），星越多排越前" data-page-node-id="V7ep84wJRVFwTPz52VUiet">★</th><th style="width:115px" data-page-node-id="hez98I9kjSortpHDlAA0Pp">板块</th><th data-page-node-id="PUQPJWXeuLU7QNQjlVZfSg">事项</th>
-            <th style="width:220px" data-page-node-id="ZN2xkHQGZoyEdHtNxgme7y">对接</th><th style="width:125px" data-page-node-id="uA9CadQYQx2QMwvTduXqHP">进度</th>
+            <th style="width:46px" data-page-node-id="Bd7T8lmUh2jFJNkXvfckFJ" title="全选 / 取消全选"><input type="checkbox" id="plan-sel-all" class="plan-chk" onchange="planSelectAll(this.checked)" title="全选 / 取消全选"/><span style="font-size:11px;color:var(--muted)">#</span></th><th style="width:86px;color:#f1c40f" title="星标：点第几颗就给几颗（1~5 颗），星越多排越前" data-page-node-id="V7ep84wJRVFwTPz52VUiet">★</th><th style="width:160px" id="plan-th-b" data-page-node-id="hez98I9kjSortpHDlAA0Pp">板块<div class="col-filter-wrap" id="col-b-wrap"><button type="button" class="col-filter-btn" id="col-b-btn" onclick="toggleColFilter('b')">全部板块</button><div class="col-filter-pop" id="col-b-pop"></div></div></th><th data-page-node-id="PUQPJWXeuLU7QNQjlVZfSg">事项</th>
+            <th style="width:220px" id="plan-th-d" data-page-node-id="ZN2xkHQGZoyEdHtNxgme7y">对接<div class="col-filter-wrap" id="col-d-wrap"><button type="button" class="col-filter-btn" id="col-d-btn" onclick="toggleColFilter('d')">全部对接</button><div class="col-filter-pop" id="col-d-pop"></div></div></th><th style="width:160px" id="plan-th-s" data-page-node-id="uA9CadQYQx2QMwvTduXqHP">进度</th>
             <th style="width:125px" data-page-node-id="wAsq0nUGyX5AhkX97WiX6i">预计完成</th><th data-page-node-id="e0AprvtPW79kHafZpQ7ZPP">备注</th><th style="width:82px" data-page-node-id="1DH8h8FyxHEhWaOXSpZMr6">操作</th>
           </tr></thead>
           <tbody id="body-plan" data-page-node-id="wJ3LZtA25PYdoJaeLY3r7Z"></tbody>
@@ -8573,6 +8585,9 @@ function currentPeriodRows(){
     if(!isInPeriod(x,r)) return false;
     if(fb && x.b!==fb) return false;
     if(fs && !fs.split(",").some(v=>v===statusGroup(x.s))) return false;
+    /* v7.08 表头列多选：板块 / 对接（与工具条筛选为 AND 关系） */
+    if(typeof COL_FILTER!=="undefined"&&COL_FILTER.b.size&&!COL_FILTER.b.has(x.b)) return false;
+    if(typeof COL_FILTER!=="undefined"&&COL_FILTER.d.size&&!COL_FILTER.d.has(x.d)) return false;
     if(q && !((x.t||"")+(x.m||"")+(x.d||"").replace(/ - /g,"")+(x.b||"")).toLowerCase().includes(q)) return false;
     if(lvMain==="key" && !keyLevel(x)) return false;
     if(lvMain==="due"){
@@ -8628,6 +8643,8 @@ function fillBanPlan(){
   sel.innerHTML='<option value="">全部板块</option>'+BANKUAI_PLAN.map(b=>`<option ${b===cur?"selected":""}>${b}</option>`).join("");
 }
 function renderPlan(){
+  /* v7.08：进度多选控件移入进度列表头，并同步列筛选按钮文字 */
+  try{planMoveFstatToHeader();syncColFilterBtns();}catch(e){}
   if(typeof renderPlanTemplatesBar==='function')renderPlanTemplatesBar();
   const today=new Date();today.setHours(0,0,0,0);
   const periodR=periodRange(PERIOD_ANCHOR);
@@ -9000,6 +9017,53 @@ function focusPlanRow(i){
     }
   });
 }
+/* ===== v7.08 表头多选筛选：进度控件移入表头 + 板块/对接列多选 =====
+   进度继续复用 v6.77 的 fstatValues/fstat-pop 全部逻辑，只把 DOM 移进表头；
+   板块/对接用同款浮层，选中值存 COL_FILTER，与工具条筛选取 AND。 */
+var COL_FILTER={b:new Set(),d:new Set()};
+function planMoveFstatToHeader(){
+  var wrap=document.getElementById("fstat-wrap"),th=document.getElementById("plan-th-s");
+  if(!wrap||!th||wrap.parentNode===th)return;
+  th.appendChild(wrap);
+}
+function renderColFilterOptions(k){
+  var pop=document.getElementById("col-"+k+"-pop");if(!pop)return;
+  var vals=[];
+  if(k==="b"){vals=BANKUAI_PLAN.slice();}
+  else{var seen={};DB.rows.forEach(function(r){if(r.d)seen[r.d]=1;});vals=Object.keys(seen).sort();}
+  pop.innerHTML=vals.map(function(v){
+    return '<label><input type="checkbox" value="'+esc(v)+'" '+(COL_FILTER[k].has(v)?"checked":"")+' onchange="onColFilterChange(\''+k+'\')"/> '+esc(v)+'</label>';
+  }).join("")||'<div style="padding:8px;color:var(--muted2)">暂无可选项</div>';
+}
+function colFilterLabel(k){
+  var n=COL_FILTER[k].size;
+  if(!n)return k==="b"?"全部板块":"全部对接";
+  if(n===1)return Array.from(COL_FILTER[k])[0];
+  return (k==="b"?"板块":"对接")+"("+n+")";
+}
+function syncColFilterBtns(){
+  ["b","d"].forEach(function(k){var btn=document.getElementById("col-"+k+"-btn");if(btn)btn.textContent=colFilterLabel(k);});
+}
+function toggleColFilter(k,force){
+  var pop=document.getElementById("col-"+k+"-pop"),btn=document.getElementById("col-"+k+"-btn");
+  if(!pop||!btn)return;
+  var open=force===undefined?!pop.classList.contains("open"):force;
+  if(open){
+    renderColFilterOptions(k);
+    var r=btn.getBoundingClientRect();
+    pop.style.top=(r.bottom+4)+"px";
+    pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-260))+"px";
+  }
+  pop.classList.toggle("open",open);
+}
+function onColFilterChange(k){
+  var pop=document.getElementById("col-"+k+"-pop");if(!pop)return;
+  var vals=[];
+  pop.querySelectorAll("input[type=checkbox]:checked").forEach(function(c){vals.push(c.value);});
+  COL_FILTER[k]=new Set(vals);
+  syncColFilterBtns();
+  renderPlan();
+}
 /* v6.77 进度多选：读取选中值、浮层开关、勾选变更 */
 function fstatValues(){
   const sel=document.getElementById("fstat-plan");
@@ -9013,10 +9077,18 @@ function fstatValues(){
 function toggleFstatPop(force){
   const pop=document.getElementById("fstat-pop");if(!pop)return;
   const open=force===undefined?!pop.classList.contains("open"):force;
+  if(open){
+    /* v7.08：控件移入 sticky 表头后，absolute 会被 .tblwrap 横向滚动容器裁剪，改 fixed 定位 */
+    const btn=document.getElementById("fstat-btn");
+    if(btn){const r=btn.getBoundingClientRect();pop.style.top=(r.bottom+4)+"px";pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-220))+"px";}
+  }
   pop.classList.toggle("open",open);
 }
 function onFstatChange(){
-  const vals=fstatValues();
+  /* v7.08：用户手动改动一律以复选框为准。fstatValues() 为兼容历史脚本保留
+     「select.value 优先」分支，点掉最后一个复选框时 select 旧值会挡住清空。 */
+  const _pop=document.getElementById("fstat-pop");
+  const vals=_pop?[..._pop.querySelectorAll("input[type=checkbox]:checked")].map(x=>x.value):[];
   const btn=document.getElementById("fstat-btn");if(btn)btn.textContent=fstatLabel677(vals);
   /* 同步隐藏 select 的 data-values，兼容历史读取（导出标签等已单独改函数） */
   const sel=document.getElementById("fstat-plan");if(sel){sel.dataset.values=vals.join(",");sel.value=vals.length===1?vals[0]:"";}
@@ -9025,8 +9097,9 @@ function onFstatChange(){
 }
 /* 点浮层外收起 */
 document.addEventListener("click",function(e){
-  const wrap=document.getElementById("fstat-wrap");
-  if(wrap&&!wrap.contains(e.target))toggleFstatPop(false);
+  var inAny=false;
+  ["fstat-wrap","col-b-wrap","col-d-wrap"].forEach(function(id){var w=document.getElementById(id);if(w&&w.contains(e.target))inAny=true;});
+  if(!inAny){toggleFstatPop(false);try{toggleColFilter('b',false);toggleColFilter('d',false);}catch(err){}}
 });
 function setQuickView(v,el){
   quickView=v;
