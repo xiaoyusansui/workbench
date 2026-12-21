@@ -322,6 +322,18 @@
     font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
   .col-filter-pop label:hover{background:var(--surface-hover)}
   .col-filter-pop input{accent-color:var(--gold);cursor:pointer;width:14px;height:14px;margin:0}
+  /* ===== v7.11 桌面效率优化（纯样式 + 两列宽微调，不改逻辑/数据） =====
+     ① 操作列 sticky 右侧：横向滚动时删除/复制/完成始终可点，省去来回滚动；
+     ② 批量条成组：与常规按钮区分，降低两行工具栏的视觉噪音；
+     ③ 次要入口弱化：存为模板/克隆上次降权，突出高频「新增/保存/批量导入」。 */
+  #plan-table-wrap th:last-child,#plan-table-wrap td:last-child{position:sticky;right:0;z-index:6;
+    background:var(--surface);box-shadow:-10px 0 14px -12px rgba(0,0,0,.55)}
+  #plan-table-wrap thead th:last-child{z-index:14;background:var(--surface)}
+  #plan-table-wrap tbody tr:hover td:last-child{background:var(--surface)}
+  #plan-bulk-bar{background:rgba(255,255,255,.03);border:1px solid var(--glass-border);
+    border-radius:var(--r-xs);padding:2px 6px}
+  .toolbar button[onclick*="savePlanTemplate"],.toolbar button[onclick*="cloneLastPlan"]{opacity:.72}
+  .toolbar button[onclick*="savePlanTemplate"]:hover,.toolbar button[onclick*="cloneLastPlan"]:hover{opacity:1}
 
   /* v6.10 已完成折叠区 */
   #done-fold{padding:10px 16px}
@@ -5905,8 +5917,8 @@ window.QRCode = {
         <div class="tblwrap" id="plan-table-wrap" data-page-node-id="EermSYpDYbqeZ69yTw1LXB"><table data-page-node-id="4KZ8sHRM4LZBpLmR4lTBlu">
           <thead data-page-node-id="UnIh2sVGWcJhGEFDFpEz77"><tr data-page-node-id="WdzkB54EL1LzxuCSmBKXND">
             <th style="width:46px" data-page-node-id="Bd7T8lmUh2jFJNkXvfckFJ" title="全选 / 取消全选"><input type="checkbox" id="plan-sel-all" class="plan-chk" onchange="planSelectAll(this.checked)" title="全选 / 取消全选"/><span style="font-size:11px;color:var(--muted)">#</span></th><th style="width:86px;color:#f1c40f" title="星标：点第几颗就给几颗（1~5 颗），星越多排越前" data-page-node-id="V7ep84wJRVFwTPz52VUiet">★</th><th style="width:160px" id="plan-th-b" data-page-node-id="hez98I9kjSortpHDlAA0Pp">板块<div class="col-filter-wrap" id="col-b-wrap"><button type="button" class="col-filter-btn" id="col-b-btn" onclick="toggleColFilter('b')">全部板块</button><div class="col-filter-pop" id="col-b-pop"></div></div></th><th data-page-node-id="PUQPJWXeuLU7QNQjlVZfSg">事项</th>
-            <th style="width:220px" id="plan-th-d" data-page-node-id="ZN2xkHQGZoyEdHtNxgme7y">对接<div class="col-filter-wrap" id="col-d-wrap"><button type="button" class="col-filter-btn" id="col-d-btn" onclick="toggleColFilter('d')">全部对接</button><div class="col-filter-pop" id="col-d-pop"></div></div></th><th style="width:160px" id="plan-th-s" data-page-node-id="uA9CadQYQx2QMwvTduXqHP">进度<div class="col-filter-wrap" id="col-s-wrap"><button type="button" class="col-filter-btn" id="col-s-btn" onclick="toggleColFilter('s')">全部进度</button><div class="col-filter-pop" id="col-s-pop"></div></div></th>
-            <th style="width:160px" id="plan-th-dt" data-page-node-id="wAsq0nUGyX5AhkX97WiX6i">预计完成<div class="col-filter-wrap" id="col-dt-wrap"><button type="button" class="col-filter-btn" id="col-dt-btn" onclick="toggleColFilter('dt')">全部日期</button><div class="col-filter-pop" id="col-dt-pop"></div></div></th><th data-page-node-id="e0AprvtPW79kHafZpQ7ZPP">备注</th><th style="width:82px" data-page-node-id="1DH8h8FyxHEhWaOXSpZMr6">操作</th>
+            <th style="width:190px" id="plan-th-d" data-page-node-id="ZN2xkHQGZoyEdHtNxgme7y">对接<div class="col-filter-wrap" id="col-d-wrap"><button type="button" class="col-filter-btn" id="col-d-btn" onclick="toggleColFilter('d')">全部对接</button><div class="col-filter-pop" id="col-d-pop"></div></div></th><th style="width:160px" id="plan-th-s" data-page-node-id="uA9CadQYQx2QMwvTduXqHP">进度<div class="col-filter-wrap" id="col-s-wrap"><button type="button" class="col-filter-btn" id="col-s-btn" onclick="toggleColFilter('s')">全部进度</button><div class="col-filter-pop" id="col-s-pop"></div></div></th>
+            <th style="width:140px" id="plan-th-dt" data-page-node-id="wAsq0nUGyX5AhkX97WiX6i">预计完成<div class="col-filter-wrap" id="col-dt-wrap"><button type="button" class="col-filter-btn" id="col-dt-btn" onclick="toggleColFilter('dt')">全部日期</button><div class="col-filter-pop" id="col-dt-pop"></div></div></th><th data-page-node-id="e0AprvtPW79kHafZpQ7ZPP">备注</th><th style="width:82px" data-page-node-id="1DH8h8FyxHEhWaOXSpZMr6">操作</th>
           </tr></thead>
           <tbody id="body-plan" data-page-node-id="wJ3LZtA25PYdoJaeLY3r7Z"></tbody>
         </table></div>
