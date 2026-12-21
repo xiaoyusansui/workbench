@@ -513,6 +513,12 @@
   #plan-table-wrap td:nth-child(3) select,#plan-table-wrap td:nth-child(6) select{font-weight:700}
   #plan-table-wrap .datewrap{display:flex;align-items:center;gap:6px}
   #plan-table-wrap .over{white-space:nowrap;font-size:11px;font-weight:800}
+  /* ===== v7.06 策划表批量选择：勾选框 / 批量条（不新增列，沿用原 9 列结构） ===== */
+  #plan-table-wrap .plan-chk{width:15px;height:15px;accent-color:var(--brand);cursor:pointer;vertical-align:middle;margin-right:5px}
+  #plan-bulk-bar{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+  #plan-bulk-count{font-size:12px;color:var(--muted);min-width:58px;white-space:nowrap}
+  #plan-bulk-bar button[disabled]{opacity:.38;cursor:not-allowed}
+  .pm-card .plan-chk{width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
   .idx{color:var(--muted);font-weight:700;text-align:center;width:38px}
   .grip{display:none;color:var(--muted);font-size:10px;cursor:grab;line-height:1}
   tbody tr:hover .grip{display:block}
@@ -5857,6 +5863,13 @@ window.QRCode = {
           <button class="btn ghost" id="v593ImgBtn" onclick="exportPlanImage('filtered')" title="把当前筛选出的事项导出为一张清晰的竖版长图（可在预览里切换到全部事项）" data-page-node-id="v593ImgBtn">🖼 导出图片</button>
           <button class="btn ghost" onclick="exportCSV('plan')" data-page-node-id="vEtytEF2VTpNBGsBJszEsS">⬇ 导出</button>
           <button class="btn ghost" id="v649ImportBtn" onclick="openPlanImport()" title="从 Excel 复制整块表格，一次粘贴批量导入为工作事项（自动识别表头、去重）">📥 批量导入</button>
+          <span id="plan-bulk-bar" data-off706="bulk-bar">
+            <span id="plan-bulk-count">已选 0 项</span>
+            <button class="btn ghost" id="plan-bulk-all" onclick="planSelectAll(true)" title="选中当前筛选下的全部事项">☑ 全选</button>
+            <button class="btn ghost" id="plan-bulk-invert" onclick="planInvertSel()" title="在当前筛选下反转选中状态">🔄 反选</button>
+            <button class="btn ghost" id="plan-bulk-done" onclick="planBatchDone()" title="把选中事项批量标记为完成">✓ 批量完成</button>
+            <button class="btn ghost" id="plan-bulk-del" onclick="planBatchDelete()" title="批量删除选中事项（可快照回滚）">🗑 批量删除</button>
+          </span>
           <button class="btn ghost" onclick="save();toast('已保存')" title="立即保存到本地并触发云端同步" data-page-node-id="tRkTG544G4v1Ua50jD2KZq">💾 保存</button>
           <button class="btn" onclick="addRowPlan()" data-page-node-id="WgLonM2Ay3oecDCXxjognI">＋ 新增</button>
           <button class="btn ghost" onclick="savePlanTemplate()" data-page-node-id="v636TmpSave">📑 存为模板</button>
@@ -5876,7 +5889,7 @@ window.QRCode = {
 
         <div class="tblwrap" id="plan-table-wrap" data-page-node-id="EermSYpDYbqeZ69yTw1LXB"><table data-page-node-id="4KZ8sHRM4LZBpLmR4lTBlu">
           <thead data-page-node-id="UnIh2sVGWcJhGEFDFpEz77"><tr data-page-node-id="WdzkB54EL1LzxuCSmBKXND">
-            <th style="width:38px" data-page-node-id="Bd7T8lmUh2jFJNkXvfckFJ">#</th><th style="width:86px;color:#f1c40f" title="星标：点第几颗就给几颗（1~5 颗），星越多排越前" data-page-node-id="V7ep84wJRVFwTPz52VUiet">★</th><th style="width:115px" data-page-node-id="hez98I9kjSortpHDlAA0Pp">板块</th><th data-page-node-id="PUQPJWXeuLU7QNQjlVZfSg">事项</th>
+            <th style="width:46px" data-page-node-id="Bd7T8lmUh2jFJNkXvfckFJ" title="全选 / 取消全选"><input type="checkbox" id="plan-sel-all" class="plan-chk" onchange="planSelectAll(this.checked)" title="全选 / 取消全选"/><span style="font-size:11px;color:var(--muted)">#</span></th><th style="width:86px;color:#f1c40f" title="星标：点第几颗就给几颗（1~5 颗），星越多排越前" data-page-node-id="V7ep84wJRVFwTPz52VUiet">★</th><th style="width:115px" data-page-node-id="hez98I9kjSortpHDlAA0Pp">板块</th><th data-page-node-id="PUQPJWXeuLU7QNQjlVZfSg">事项</th>
             <th style="width:220px" data-page-node-id="ZN2xkHQGZoyEdHtNxgme7y">对接</th><th style="width:125px" data-page-node-id="uA9CadQYQx2QMwvTduXqHP">进度</th>
             <th style="width:125px" data-page-node-id="wAsq0nUGyX5AhkX97WiX6i">预计完成</th><th data-page-node-id="e0AprvtPW79kHafZpQ7ZPP">备注</th><th style="width:82px" data-page-node-id="1DH8h8FyxHEhWaOXSpZMr6">操作</th>
           </tr></thead>
@@ -8653,7 +8666,7 @@ function renderPlan(){
         ondragstart="dragStart(event,${r._i})" ondragover="dragOver(event)"
         ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"
         ondrop="dragDrop(event,${r._i})" ondragend="dragEnd(event)">
-        <td class="idx"><span class="grip" title="拖动排序">⠿</span>${PLAN_DISP[r._i]||(r._i+1)}</td>
+        <td class="idx"><input type="checkbox" class="plan-chk" data-i="${r._i}" onchange="onPlanSelChange(${r._i},this.checked)" ${PLAN_SEL.has(r._i)?'checked':''}/><span class="grip" title="拖动排序">⠿</span>${PLAN_DISP[r._i]||(r._i+1)}</td>
         <td style="text-align:center">${starRateCell(r)}</td>
         <td><select class="cell-input" data-op="plan" data-i="${r._i}" data-f="b"
           onchange="onBoardChange(${r._i},this.value)">
@@ -8677,7 +8690,7 @@ function renderPlan(){
     if(mobileBody) mobileBody.innerHTML=rows.map(r=>renderPlanMobileCard(r,today,PLAN_DISP[r._i])).join("");
   }
 
-  renderPlanStats();renderKeyItems();renderDoneFold();
+  renderPlanStats();renderKeyItems();renderDoneFold();renderPlanBulkBar();
   requestAnimationFrame(()=>{document.querySelectorAll(".cell-note").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";});});
 }
 
@@ -8703,6 +8716,7 @@ function renderPlanMobileCard(r,today,disp){
   }
   return `<div class="${rowCls}" id="pm-card-${r._i}">
     <div class="pm-header" onclick="togglePmCard(${r._i})">
+      <input type="checkbox" class="plan-chk" data-i="${r._i}" onclick="event.stopPropagation()" onchange="onPlanSelChange(${r._i},this.checked)" ${PLAN_SEL.has(r._i)?'checked':''}/>
       <span class="pm-idx">#${disp||(r._i+1)}</span>
       ${starRateCell(r,"pm-rate")}
       <div class="pm-main">
@@ -9120,6 +9134,61 @@ function doneState(dept){
   if(dept==="印刷厂")return "已收货";
   if(dept==="媒体")return "已结案";
   return "已完成";
+}
+/* ===== v7.06 策划工作 · 批量选择与管理 =====
+   选择集合存 DB.rows 的真实索引；全选/反选只作用于当前筛选可见行；
+   批量完成复用 doneState(d) 与已有渲染链路，批量删除按索引降序避免错位。 */
+var PLAN_SEL=new Set();
+function planVisibleIndices(){
+  try{
+    var showDone=(fstatShowDone677(fstatValues())&&quickView==="all")||PERIOD_EXPAND_DONE;
+    return currentPeriodRows().filter(function(r){return statusGroup(r.s)!=="done"||showDone;}).map(function(r){return r._i;});
+  }catch(e){return [];}
+}
+function planSelValid(){
+  var out=[];
+  PLAN_SEL.forEach(function(i){if(DB.rows[i])out.push(i);});
+  return out.sort(function(a,b){return a-b;});
+}
+function renderPlanBulkBar(){
+  var n=planSelValid().length;
+  var c=document.getElementById("plan-bulk-count");if(c)c.textContent="已选 "+n+" 项";
+  var vis=planVisibleIndices();
+  var all=vis.length>0&&vis.every(function(i){return PLAN_SEL.has(i);});
+  var a=document.getElementById("plan-sel-all");if(a)a.checked=all;
+  var d=n===0;
+  var b1=document.getElementById("plan-bulk-done");if(b1)b1.disabled=d;
+  var b2=document.getElementById("plan-bulk-del");if(b2)b2.disabled=d;
+}
+function planSelectAll(on){
+  planVisibleIndices().forEach(function(i){if(on)PLAN_SEL.add(i);else PLAN_SEL.delete(i);});
+  renderPlan();
+}
+function planInvertSel(){
+  planVisibleIndices().forEach(function(i){if(PLAN_SEL.has(i))PLAN_SEL.delete(i);else PLAN_SEL.add(i);});
+  renderPlan();
+}
+function onPlanSelChange(i,on){
+  if(on)PLAN_SEL.add(i);else PLAN_SEL.delete(i);
+  /* 桌面表与手机卡片可能同时渲染同一行，直接同步所有同索引勾选框，不重绘整表以免打断输入 */
+  try{document.querySelectorAll('.plan-chk[data-i="'+i+'"]').forEach(function(el){el.checked=on;});}catch(e){}
+  renderPlanBulkBar();
+}
+function planBatchDone(){
+  var idx=planSelValid();if(!idx.length)return;
+  idx.forEach(function(i){var r=DB.rows[i];if(!r)return;if(statusGroup(r.s)!=="done"){r.ps=r.s;r.s=doneState(r.d);}});
+  PLAN_SEL.clear();save();renderPlan();
+  if(typeof renderBoardBars==="function")renderBoardBars();
+  toast("已批量标记完成 "+idx.length+" 项","ok");
+}
+function planBatchDelete(){
+  var idx=planSelValid();if(!idx.length)return;
+  if(!confirm("删除选中的 "+idx.length+" 项？删除会记入本地快照并同步云端。"))return;
+  idx.sort(function(a,b){return b-a;}).forEach(function(i){DB.rows.splice(i,1);});
+  try{if(idx.indexOf(PLAN_BLANK_I)>=0)PLAN_BLANK_I=-1;}catch(e){}
+  PLAN_SEL.clear();save();renderPlan();
+  if(typeof renderBoardBars==="function")renderBoardBars();
+  toast("已批量删除 "+idx.length+" 项","ok");
 }
 /* v7.01：状态下拉改完后必须重渲染整表——之前只改数据和 className，
    「逾期」标签、统计卡、一键完成按钮都还是按旧状态生成的静态 HTML，
