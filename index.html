@@ -498,6 +498,21 @@
   .cell-note{white-space:pre-wrap!important;min-width:100%;width:100%}
   tbody tr{transition:.15s}
   tbody tr:hover{background:rgba(255,255,255,.03)}
+
+  /* ===== v7.05 策划工作表版式：信息层级 / 留白 / 可读性（仅本表） ===== */
+  #plan-table-wrap table{font-size:13.5px}
+  #plan-table-wrap thead th{padding:13px 14px;font-size:12.5px;letter-spacing:.6px;
+    background:rgba(0,0,0,.26)}
+  #plan-table-wrap tbody td{padding:11px 12px;line-height:1.55}
+  #plan-table-wrap tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
+  #plan-table-wrap tbody tr:hover{background:rgba(212,165,116,.07)}
+  #plan-table-wrap th:nth-child(4),#plan-table-wrap td:nth-child(4){min-width:230px}
+  #plan-table-wrap th:nth-child(8),#plan-table-wrap td:nth-child(8){min-width:220px;max-width:380px}
+  #plan-table-wrap .cell-note{line-height:1.6;font-size:12.5px}
+  #plan-table-wrap .cell-input{font-size:13px}
+  #plan-table-wrap td:nth-child(3) select,#plan-table-wrap td:nth-child(6) select{font-weight:700}
+  #plan-table-wrap .datewrap{display:flex;align-items:center;gap:6px}
+  #plan-table-wrap .over{white-space:nowrap;font-size:11px;font-weight:800}
   .idx{color:var(--muted);font-weight:700;text-align:center;width:38px}
   .grip{display:none;color:var(--muted);font-size:10px;cursor:grab;line-height:1}
   tbody tr:hover .grip{display:block}
@@ -9335,10 +9350,25 @@ function piNormDate(v){
 }
 function piDetectHeader(cells){
   const idx={};
+  /* v7.05：精确匹配优先，再回退包含匹配。否则「完成日期」先被 dt 抢、「重点」先被 m 抢 */
   cells.forEach(function(c,i){
     const v=String(c||"").trim();if(!v)return;
-    for(const k in PI_ALIAS){if(idx[k]!=null)continue;if(PI_ALIAS[k].some(function(a){return v===a||v.indexOf(a)>=0;}))idx[k]=i;}
+    for(const k in PI_ALIAS){if(idx[k]!=null)continue;if(PI_ALIAS[k].indexOf(v)>=0)idx[k]=i;}
   });
+  cells.forEach(function(c,i){
+    const v=String(c||"").trim();if(!v)return;
+    for(const k in PI_ALIAS){if(idx[k]!=null)continue;if(PI_ALIAS[k].some(function(a){return v.indexOf(a)>=0;}))idx[k]=i;}
+  });
+  /* 「重点/星标/重要」列归 key，不留在 m（备注） */
+  /* v7.05：专门「重点/星标/重要」列优先归 key，避免被 m 的「重点」别名抢占 */
+  cells.forEach(function(c,i){
+    const v=String(c||"").trim();
+    if(PI_ALIAS.key.indexOf(v)>=0){idx.key=i;if(idx.m===i)delete idx.m;}
+  });
+  if(idx.m!=null&&idx.key==null){
+    const mv=String(cells[idx.m]||'').trim();
+    if(PI_ALIAS.key.indexOf(mv)>=0){idx.key=idx.m;delete idx.m;}
+  }
   return idx;
 }
 function parsePlanImport(){
@@ -9370,7 +9400,12 @@ function parsePlanImport(){
         const prev=PI_ROWS[PI_ROWS.length-1];
         const add=extra.join(' | ');
         if(prev.m.indexOf(add)<0)prev.m=prev.m+(prev.m?' | ':'')+'补充:'+add;
-        if(!prev.dt){for(let q=0;q<c.length;q++){const dd=piNormDate(c[q]);if(dd){prev.dt=dd;break;}}}
+        /* v7.05：补充行同样只扫短的非业务列，避免备注里的活动日期被当成预计完成 */
+        if(!prev.dt){for(let q=0;q<c.length;q++){
+          if(q===h.t||q===h.m||q===h.d||q===h.b||q===h.s||q===h.dt)continue;
+          const cv=String(c[q]||"").trim();if(cv.length>24)continue;
+          const dd=piNormDate(cv);if(dd){prev.dt=dd;break;}
+        }}
       }
       continue;
     }
@@ -9383,7 +9418,15 @@ function parsePlanImport(){
     if(s&&_allS.indexOf(s)<0)s="";
     // 日期：优先专门的日期列；否则扫描全行所有单元格，抓第一个可识别日期
     let dt=piNormDate(h.dt!=null?c[h.dt]:"");
-    if(!dt){for(let j=0;j<c.length;j++){const d2=piNormDate(c[j]);if(d2){dt=d2;break;}}}
+    /* v7.05：无专门日期列时只扫「短的非业务列」。此前盲扫整行会把备注里的
+       「12月26—1月3日」「2027年1月30日-2月19日」当成本行预计完成，
+       且 X月Y日 分支按当前年补年，制造出 2026-01-03 这类虚假逾期。 */
+    if(!dt){for(let j=0;j<c.length;j++){
+      /* v7.05：排除事项/备注/对接/板块/状态/日期列；专门「重点」列常承载安装节点时间，保留为日期来源 */
+      if(j===h.t||j===h.m||j===h.d||j===h.b||j===h.s||j===h.dt)continue;
+      const cv=String(c[j]||"").trim();if(cv.length>24)continue;
+      const d2=piNormDate(cv);if(d2){dt=d2;break;}
+    }}
     const others=[];
     c.forEach(function(v,j){if(j===h.t||j===h.dt||j===h.s||j===h.b||j===h.d||j===h.key)return;const x=String(v||"").trim();if(x)others.push(x);});
     let m=h.m!=null?String(c[h.m]||"").trim():"";
@@ -9392,7 +9435,12 @@ function parsePlanImport(){
     let finalB=DEFAULT_B;
     if(b&&BANKUAI_PLAN.indexOf(b)>=0)finalB=b;
     else if(b) /* 自定义类别已进 detail 备注 */ {}
-    PI_ROWS.push({b:finalB,t:t,s:s||"未启动",d:h.d!=null?String(c[h.d]||""):"",dt:dt,m:detail,key:0});
+    /* v7.05：★/⭐ 或专门重点列 → 星标，避免关键节点导入后变成普通行 */
+    let keyVal=0;
+    /* v7.05：专门列只认明确星标值，避免「11月19日下午安装」这类节点描述被误标重点 */
+    if(h.key!=null){const kv=String(c[h.key]||"").trim();if(/[★⭐]/.test(kv)||/^(1|是|true|yes|重点|重要)$/i.test(kv))keyVal=1;}
+    if(!keyVal&&(/[★⭐]/.test(t)||/[★⭐]/.test(detail)))keyVal=1;
+    PI_ROWS.push({b:finalB,t:t,s:s||"未启动",d:h.d!=null?String(c[h.d]||""):"",dt:dt,m:detail,key:keyVal});
   }
   const dup={};PI_ROWS.forEach(function(r){dup[r.t]=(dup[r.t]||0)+1;});
   pv.innerHTML='<div style="font-size:13px;color:var(--muted2);margin-bottom:8px">解析出 <b style="color:var(--brand)">'+PI_ROWS.length+'</b> 条事项（同名 '+(Object.keys(dup).filter(function(k){return dup[k]>1;}).length)+' 组，导入时自动跳过重复）</div>'+
