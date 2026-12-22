@@ -16180,8 +16180,10 @@ function mergeArray672(coll, base, local, cloud, conflicts) {
         out.push(l);
       }
     } else if (!b && l && c) {
+      /* v7.13：stableKey 已配对时，local/cloud 是同一条记录的两个版本，绝不能同时输出两条。
+         旧实现额外 push(_mergeDup 副本) 会在多端同步循环里逐轮翻倍，导致任务量暴涨。 */
       if (eq672(l, c)) out.push(l);
-      else { const dup = JSON.parse(JSON.stringify(c)); dup._mergeDup = 1; conflicts.push({ path: k, type: 'both_add', local: l, cloud: c }); out.push(l); out.push(dup); }
+      else { conflicts.push({ path: k, type: 'both_add', local: l, cloud: c }); out.push(l); }
     } else if (!b && l && !c) out.push(l);
     else if (!b && !l && c) out.push(c);
   });
@@ -16233,6 +16235,47 @@ function restoreDone704(localRows, outRows) {
     r.s=d; n++;
   });
   return n;
+}
+/* ===== v7.13 合并副本收敛护栏 =====
+   实证异常：旧版 both_add 分支曾把同一业务键的两版同时写成两条并打 _mergeDup=1；
+   这些副本进入数组后经 rowDupSeq672 获得独立稳定键，合并不再收敛，被多端同步反复累加
+   （12/22 实测 55 条原始行被放大到 8236 / 16420 行，_mergeDup 副本 8181 条）。
+   收敛原则：只清理 _mergeDup=1 的引擎副本；所有非副本行（含 v7.03 支持的真实同名重复行）
+   一律保留；某业务键若只剩副本，保留首条并去掉标记，避免丢事项。 */
+function dedupMergeDup713(rows) {
+  if (!Array.isArray(rows)) return rows;
+  var keep = [], seen = {};
+  rows.forEach(function(r){
+    if (!r || typeof r !== 'object' || r._mergeDup) return;
+    var k = MERGE_KEYS_672.rows(r);
+    keep.push(r);
+    if (k) seen[k] = 1;
+  });
+  rows.forEach(function(r){
+    if (!r || typeof r !== 'object' || !r._mergeDup) return;
+    var k = MERGE_KEYS_672.rows(r);
+    if (k && seen[k]) return;
+    var c = JSON.parse(JSON.stringify(r));
+    delete c._mergeDup;
+    keep.push(c);
+    if (k) seen[k] = 1;
+  });
+  return keep;
+}
+/* 启动自愈：收敛已污染的本地数据并同步云端；不记墓碑（副本非用户删除）、不顶高 _ts */
+function healDup713() {
+  try {
+    if (!DB || !Array.isArray(DB.rows)) return 0;
+    var before = DB.rows.length;
+    var clean = dedupMergeDup713(DB.rows);
+    if (clean.length === before) return 0;
+    DB.rows = clean;
+    DB._mb = makeSnapshot672(DB);
+    try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {}
+    try { if (cloudMode && ghUser && ghToken) scheduleCloudPush(); } catch (e) {}
+    try { renderAll(); } catch (e) {}
+    return before - clean.length;
+  } catch (e) { return 0; }
 }
 function threeWayMerge672(base, local, cloud) {
   const conflicts = [];
@@ -16302,6 +16345,8 @@ function threeWayMerge672(base, local, cloud) {
   } catch(e) {}
   /* v7.04：合并结果落地前补回完成态，杜绝云端旧状态静默回退 */
   try{restoreDone704(local.rows,out.rows);}catch(e){}
+  /* v7.13：合并结果落地前收敛 _mergeDup 副本，杜绝同类问题再次放大 */
+  try{out.rows=dedupMergeDup713(out.rows);}catch(e){}
   out._conflicts = conflicts;
   out._mb = makeSnapshot672(out);
   return out;
@@ -16503,6 +16548,8 @@ function guardAdopt685(localDb, remoteDb, opts) {
   } catch(e) {}
   /* v7.04：直采云端（无基线/jsonbin/gitee）不经三方合并，这里同样补回完成态 */
   try{restoreDone704(localDb&&localDb.rows,out.rows);}catch(e){}
+  /* v7.13：直采路径同样收敛 _mergeDup 副本 */
+  try{out.rows=dedupMergeDup713(out.rows);}catch(e){}
   return { data: out, rescued: rescued, count: rescued.length };
 }
 
@@ -16616,7 +16663,7 @@ async function jsonbinPull(){
     const data=await res.json();const rec=data.record;
     if(rec&&rec.db){
       const cloud=morphDB(rec.db);cloud._ts=rec.ts||cloud._ts;
-      if(!DB._ts||cloud._ts>DB._ts){mergeSeedGears(cloud);DB=adoptSafe685(cloud,'jsonbin/gitee拉取');localStorage.setItem(KEY,JSON.stringify(DB));renderAll();prefsAfterRemote678();setSyncStatus("ok","已同步 "+timeStr());}
+      if(!DB._ts||cloud._ts>DB._ts){mergeSeedGears(cloud);DB=adoptSafe685(cloud,'jsonbin/gitee拉取');DB._mb=makeSnapshot672(DB);localStorage.setItem(KEY,JSON.stringify(DB));renderAll();prefsAfterRemote678();setSyncStatus("ok","已同步 "+timeStr());}
       else if(cloud._ts<DB._ts){syncPush();}
       else setSyncStatus("ok","已是最新");
     }else setSyncStatus("ok","云端无数据");
@@ -16652,7 +16699,7 @@ async function giteePull(){
     const rec=JSON.parse(b64decodeUtf8(data.content));
     if(rec&&rec.db){
       const cloud=morphDB(rec.db);cloud._ts=rec.ts||cloud._ts;
-      if(!DB._ts||cloud._ts>DB._ts){mergeSeedGears(cloud);DB=adoptSafe685(cloud,'jsonbin/gitee拉取');localStorage.setItem(KEY,JSON.stringify(DB));renderAll();prefsAfterRemote678();setSyncStatus("ok","已同步 "+timeStr());}
+      if(!DB._ts||cloud._ts>DB._ts){mergeSeedGears(cloud);DB=adoptSafe685(cloud,'jsonbin/gitee拉取');DB._mb=makeSnapshot672(DB);localStorage.setItem(KEY,JSON.stringify(DB));renderAll();prefsAfterRemote678();setSyncStatus("ok","已同步 "+timeStr());}
       else if(cloud._ts<DB._ts){giteePush();}
       else setSyncStatus("ok","已是最新");
     }else setSyncStatus("ok","云端无数据");
@@ -17538,6 +17585,7 @@ try{seedMyGears653(false);}catch(e){}
 try{applyGearReclass662(false);}catch(e){}
 fillBanPlan();
 initPeriodBar();          /* v6.10 周期导航初始化 */
+try{healDup713();}catch(e){}
 switchTab("home");navGroupsApply();navGroupSync(curTab);tick();setInterval(tick,1000);
 try{prefsApplyAll678();}catch(e){}
 renderWeekBar();
