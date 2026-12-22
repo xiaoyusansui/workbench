@@ -8131,11 +8131,14 @@ function cleanupSnapshots(){
       if(k&&(k.indexOf(KEY+"_rollback_")===0||k.indexOf(KEY+"_corrupt_")===0))keys.push(k);
     }
   }catch(e){}
-  if(!keys.length){toast("没有可清理的历史快照");return;}
-  wbConfirm("将删除 "+keys.length+" 份历史快照（导入前留存 / 损坏留存），当前使用中的数据不受影响。确定清理？",function(){
+  var purged=0;
+  try{purged=purgePollutedSafety714();}catch(e){}
+  if(!keys.length&&!purged){toast("没有可清理的历史快照");return;}
+  wbConfirm("将删除 "+keys.length+" 份历史快照（导入前留存 / 损坏留存）"+(purged?"及 "+purged+" 份异常污染快照":"")+"，当前使用中的数据不受影响。确定清理？",function(){
     keys.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+    try{purgePollutedSafety714();}catch(e){}
     updateStorageBar();
-    toast("已清理 "+keys.length+" 份快照 ✓","ok");
+    toast("已清理 "+(keys.length+purged)+" 份快照 ✓","ok");
   },{okText:"清理"});
 }
 /* 启动检测：本地数据损坏时提供「重置 / 恢复」选择 */
@@ -16264,18 +16267,24 @@ function dedupMergeDup713(rows) {
 }
 /* 启动自愈：收敛已污染的本地数据并同步云端；不记墓碑（副本非用户删除）、不顶高 _ts */
 function healDup713() {
+  var removedSnaps = 0;
+  try { removedSnaps = purgePollutedSafety714(); } catch (e) {}
   try {
-    if (!DB || !Array.isArray(DB.rows)) return 0;
+    if (!DB || !Array.isArray(DB.rows)) return removedSnaps;
     var before = DB.rows.length;
     var clean = dedupMergeDup713(DB.rows);
-    if (clean.length === before) return 0;
+    if (clean.length === before) {
+      if (removedSnaps) { try { updateStorageBar(); } catch (e) {} }
+      return removedSnaps;
+    }
     DB.rows = clean;
     DB._mb = makeSnapshot672(DB);
     try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {}
     try { if (cloudMode && ghUser && ghToken) scheduleCloudPush(); } catch (e) {}
     try { renderAll(); } catch (e) {}
-    return before - clean.length;
-  } catch (e) { return 0; }
+    try { updateStorageBar(); } catch (e) {}
+    return (before - clean.length) + removedSnaps;
+  } catch (e) { return removedSnaps; }
 }
 function threeWayMerge672(base, local, cloud) {
   const conflicts = [];
@@ -16360,6 +16369,43 @@ function threeWayMerge672(base, local, cloud) {
    与具体合并引擎解耦——即使将来 mergeArray672 某分支写错，落地护栏也能兜底。 */
 const SAFETY_KEY_685 = 'xiaoyu_workbench_safety_685';
 const SAFETY_MAX_685 = 6;
+/* v7.14 安全快照容量与污染治理：v7.13 异常期间，多标签页同步把 3396/4892/8251 行
+   （含数千 _mergeDup 副本）存进安全快照，单 key 占 5.3~8.2 MB，超 5 MB 配额。
+   启动自愈与每次写快照前统一剔除污染快照；干净快照最多 3 份、总计约 1.5 MB 以内。 */
+const SAFETY_MAX_CLEAN_714 = 3;
+const SAFETY_MAX_CHARS_714 = 750000;
+function trimSafety714(arr) {
+  if (!Array.isArray(arr)) return [];
+  var out = [], chars = 0;
+  for (var i = 0; i < arr.length && out.length < SAFETY_MAX_CLEAN_714; i++) {
+    var s = arr[i];
+    if (!s || !s.db || !Array.isArray(s.db.rows)) continue;
+    var dirty = false;
+    for (var j = 0; j < s.db.rows.length; j++) {
+      if (s.db.rows[j] && s.db.rows[j]._mergeDup) { dirty = true; break; }
+    }
+    if (dirty) continue;
+    var c = JSON.stringify(s).length;
+    if (out.length && chars + c > SAFETY_MAX_CHARS_714) break;
+    out.push(s); chars += c;
+  }
+  return out;
+}
+function purgePollutedSafety714(storage) {
+  try {
+    var st = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    if (!st) return 0;
+    var raw = st.getItem(SAFETY_KEY_685);
+    if (!raw) return 0;
+    var arr = JSON.parse(raw);
+    if (!Array.isArray(arr) || !arr.length) return 0;
+    var kept = trimSafety714(arr);
+    if (kept.length === arr.length) return 0;
+    if (kept.length) st.setItem(SAFETY_KEY_685, JSON.stringify(kept));
+    else st.removeItem(SAFETY_KEY_685);
+    return arr.length - kept.length;
+  } catch (e) { return 0; }
+}
 
 /* 墓碑：集合名 → {墓碑数组, 条目匹配键函数}。只有墓碑命中的条目才允许被删除。 */
 function tombstoneSpecs685(db) {
@@ -16446,14 +16492,16 @@ function pushSafety685(localDb, source, storage) {
   try {
     const st = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
     if (!st) return false;
+    const snap = { ts: Date.now(), source: String(source || 'unknown'), db: JSON.parse(JSON.stringify(localDb || {})) };
+    if ((snap.db.rows || []).some(function(r){ return r && r._mergeDup; })) return false;
+    purgePollutedSafety714(st);
     let arr = [];
     try { arr = JSON.parse(st.getItem(SAFETY_KEY_685) || '[]'); } catch (e) { arr = []; }
     if (!Array.isArray(arr)) arr = [];
-    const snap = { ts: Date.now(), source: String(source || 'unknown'), db: JSON.parse(JSON.stringify(localDb || {})) };
     /* 内容相同不重复存（避免同步回声刷屏） */
     if (arr.length && JSON.stringify(arr[0].db) === JSON.stringify(snap.db)) return false;
     arr.unshift(snap);
-    if (arr.length > SAFETY_MAX_685) arr.length = SAFETY_MAX_685;
+    arr = trimSafety714(arr);
     st.setItem(SAFETY_KEY_685, JSON.stringify(arr));
     return true;
   } catch (e) { return false; }
