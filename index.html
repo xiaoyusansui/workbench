@@ -3290,6 +3290,79 @@ body[data-tab="job"] #job-subtabs,body[data-tab="bookings"] #job-subtabs{display
     .toolbar input[type=text]{flex:1 1 auto;min-width:200px}
     .toolbar select{flex:0 0 auto;min-width:140px}
   }
+
+  /* ==== v7.16 婚礼美姿速查（融入摄影学习） ==== */
+  .course-subtabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--glass-border);padding-bottom:10px}
+  .course-subtabs .ptab{padding:9px 16px;border-radius:var(--radius-xs);font-size:13px;font-weight:700;white-space:nowrap}
+  .ov-quick{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:3px 7px;border-radius:var(--r-pill);
+    background:color-mix(in srgb,var(--ov) 14%,transparent);color:var(--ov);border:1px solid color-mix(in srgb,var(--ov) 30%,transparent);cursor:pointer;flex-shrink:0}
+  .ov-quick:hover{background:color-mix(in srgb,var(--ov) 24%,transparent)}
+  .pose-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .pose-tools .search-input{flex:1 1 200px;min-width:160px}
+  .pose-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .pose-chip{padding:6px 11px;border-radius:var(--r-pill);border:1px solid var(--glass-border);background:var(--surface);
+    color:var(--ink2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s}
+  .pose-chip:hover{border-color:var(--gold);color:var(--gold)}
+  .pose-chip.on{background:var(--gold);color:#101622;border-color:var(--gold)}
+  .pose-flow{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:10px;scrollbar-width:thin}
+  .pose-stage{flex:0 0 auto;min-width:106px;text-align:left;padding:9px 11px;border-radius:var(--radius-xs);
+    border:1px solid var(--glass-border);background:var(--surface);color:var(--ink2);cursor:pointer;transition:.15s;position:relative}
+  .pose-stage:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .pose-stage.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--surface));box-shadow:0 0 0 1px var(--gold) inset}
+  .pose-stage .ps-ic{font-size:15px;margin-right:4px}
+  .pose-stage .ps-nm{font-size:12px;font-weight:800;display:block;margin-top:2px;white-space:nowrap}
+  .pose-stage .ps-meta{font-size:10px;color:var(--muted);margin-top:2px}
+  .pose-stage .ps-star{position:absolute;top:5px;right:7px;font-size:10px;color:var(--gold)}
+  .pose-scenes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;font-size:12px;color:var(--muted)}
+  .pose-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+  .pose-card{background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius-sm);
+    padding:0;overflow:hidden;cursor:pointer;transition:.18s;box-shadow:var(--card-shadow);position:relative}
+  .pose-card:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .pose-card .pc-visual{height:112px;display:flex;align-items:center;justify-content:center;position:relative;
+    background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 24%,var(--bg2)),var(--bg2));border-bottom:1px solid var(--glass-border)}
+  .pose-card .pc-code{font-size:26px;font-weight:900;letter-spacing:1px;color:var(--pc);opacity:.92}
+  .pose-card .pc-ico{position:absolute;top:9px;left:10px;font-size:16px}
+  .pose-card .pc-badge{position:absolute;top:9px;right:9px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:var(--r-pill);
+    background:var(--bg3);color:var(--ink2)}
+  .pose-card .pc-body{padding:10px 12px 12px}
+  .pose-card .pc-name{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:4px}
+  .pose-card .pc-pose{font-size:11.5px;color:var(--ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pose-card .pc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:10.5px;color:var(--muted)}
+  .pose-card .pc-acts{display:flex;gap:5px}
+  .pose-mini{border:1px solid var(--glass-border);background:var(--bg3);color:var(--ink2);border-radius:6px;padding:3px 6px;
+    font-size:10px;cursor:pointer;line-height:1}
+  .pose-mini.on{background:var(--gold);color:#101622;border-color:var(--gold)}
+  .pose-mini.done{background:var(--brand);color:#07140c;border-color:var(--brand)}
+  .pose-empty{padding:36px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--glass-border);border-radius:var(--radius-sm)}
+  .pose-modal{position:fixed;inset:0;z-index:9999;background:rgba(3,7,15,.74);display:none;align-items:center;justify-content:center;padding:18px}
+  .pose-modal.on{display:flex}
+  .pose-dlg{width:min(760px,100%);max-height:90vh;overflow:auto;background:var(--bg2);border:1px solid var(--glass-border);
+    border-radius:var(--radius);box-shadow:0 24px 70px rgba(0,0,0,.5);padding:18px 20px}
+  .pose-dlg-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;
+    border-bottom:1px solid var(--glass-border);padding-bottom:12px}
+  .pose-dlg-hd h3{margin:0;font-size:17px;color:var(--ink)}
+  .pose-dlg-hd .pd-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .pose-dlg-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .pose-blk{background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius-xs);padding:10px 12px}
+  .pose-blk .pb-t{font-size:10.5px;font-weight:800;color:var(--gold);letter-spacing:.5px;margin-bottom:5px}
+  .pose-blk .pb-v{font-size:12.5px;color:var(--ink2);line-height:1.6}
+  .pose-cue{background:color-mix(in srgb,var(--gold) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+  .pose-dlg-ft{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--glass-border)}
+  .pose-shoot{position:fixed;inset:0;z-index:10000;background:#070b14;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;color:#f1f5f9}
+  .pose-shoot.on{display:flex}
+  .pose-shoot .sh-top{font-size:13px;color:#d4a574;letter-spacing:1px;margin-bottom:14px}
+  .pose-shoot .sh-code{font-size:clamp(44px,9vw,86px);font-weight:900;color:#d4a574;line-height:1}
+  .pose-shoot .sh-name{font-size:clamp(22px,4vw,34px);font-weight:800;margin:10px 0 18px}
+  .pose-shoot .sh-cue{max-width:680px;font-size:clamp(15px,2.4vw,19px);line-height:1.7;text-align:center;color:#e2e8f0;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:18px 22px}
+  .pose-shoot .sh-meta{max-width:680px;font-size:12.5px;color:#94a3b8;margin-top:12px;text-align:center;line-height:1.6}
+  .pose-shoot .sh-bar{width:min(560px,90vw);height:4px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:20px 0 14px}
+  .pose-shoot .sh-bar i{display:block;height:100%;background:#d4a574;width:0;transition:width .2s linear}
+  .pose-shoot .sh-ctrls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pose-shoot button{background:rgba(255,255,255,.1);color:#f1f5f9;border:1px solid rgba(255,255,255,.16);
+    border-radius:8px;padding:9px 14px;font-size:13px;cursor:pointer;font-weight:700}
+  .pose-shoot button:hover{background:rgba(212,165,116,.25);border-color:#d4a574}
+  @media(max-width:834px){.pose-dlg-grid{grid-template-columns:1fr}.pose-flow{padding-bottom:8px}.pose-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
 </style>
 <script>
   /* 主题初始化：渲染前读取本地偏好，避免白屏闪烁 */
@@ -5985,11 +6058,28 @@ window.QRCode = {
 
       <!-- ==================== 摄影师课程 ==================== -->
       <section id="panel-course" style="display:none" data-page-node-id="uixyOnqV4dLD0HaGSBAUim">
+        <!-- v7.16 摄影学习页内子标签：摄影课程 / 婚礼美姿速查（侧栏与首页卡片结构不动） -->
+        <div class="course-subtabs" id="course-subtabs">
+          <button class="ptab active" data-sub="lessons" onclick="setCourseSub('lessons')" type="button">📚 摄影课程</button>
+          <button class="ptab" data-sub="pose" onclick="setCourseSub('pose')" type="button">💃 婚礼美姿速查</button>
+        </div>
+        <div id="course-sub-pose" style="display:none">
+          <div class="pose-tools">
+            <input class="search-input" id="pose-search" placeholder="🔍 搜环节 / 姿势 / 编号 / 引导话术..." oninput="renderPose()" list="wb-search-hist">
+            <button class="btn sm" onclick="poseShootStart()" type="button" title="按当前筛选逐张轮换，大字显示引导话术">⏱ 现场速查</button>
+            <button class="btn ghost sm" onclick="poseToggleFavOnly()" id="pose-fav-btn" type="button">⭐ 收藏夹</button>
+            <a class="btn ghost sm" href="http://www.meiziai.cn/#/" target="_blank" rel="noopener" style="text-decoration:none" title="原站会员图库大图">↗ 原站图库</a>
+          </div>
+          <div class="pose-chips" id="pose-flow-chips"></div>
+          <div class="pose-flow" id="pose-flow"></div>
+          <div class="pose-scenes" id="pose-scenes"></div>
+          <div class="pose-grid" id="pose-grid"></div>
+        </div>
         <!-- 学习路线图 -->
-        <div class="course-roadmap" id="course-roadmap" data-page-node-id="QEo5pK9BRa0DQheSHsQAeQ"></div>
+        <div class="course-roadmap course-lesson-part" id="course-roadmap" data-page-node-id="QEo5pK9BRa0DQheSHsQAeQ"></div>
 
         <!-- 总进度 -->
-        <div class="course-header" data-page-node-id="AzKA3NBNGH360QAOIMHAv4">
+        <div class="course-header course-lesson-part" data-page-node-id="AzKA3NBNGH360QAOIMHAv4">
           <div class="course-stat" data-page-node-id="B3dL6fVBTXC1rq9VWfI8ut">
             <div class="ring" id="course-ring" data-page-node-id="XfQDxexXcYwyBoxhu3CXso"></div>
             <div class="info" data-page-node-id="5vyUGCT2N1ruzexRRz3GzH">
@@ -5999,8 +6089,14 @@ window.QRCode = {
           </div>
           <button class="btn course" onclick="addModule()" data-page-node-id="8HwjUzaH4GFr8ZMaBjdcAS">＋ 新增模块</button>
         </div>
-        <div id="modules" data-page-node-id="m8ykuBF2WHyGQSqv1dQpRc"></div>
+        <div id="modules" class="course-lesson-part" data-page-node-id="m8ykuBF2WHyGQSqv1dQpRc"></div>
       </section>
+
+      <!-- v7.16 美姿详情弹窗 / 现场速查模式 -->
+      <div class="pose-modal" id="pose-modal" onclick="if(event.target===this)poseClose()">
+        <div class="pose-dlg" id="pose-dlg"></div>
+      </div>
+      <div class="pose-shoot" id="pose-shoot"></div>
 
       <!-- ==================== 摄影师热点 ==================== -->
       <section id="panel-hot" style="display:none" data-page-node-id="CB1HO9YS0WAd2qcShF9RM1">
@@ -7973,6 +8069,10 @@ function morphDB(d){
       if(rw.s && PAY_FLOW_STATUSES.indexOf(rw.s)<0) rw.s=PAY_FLOW_STATUSES[0];
     }
   });
+  /* v7.16：美姿收藏与已拍标记，随工作台既有云端同步 */
+  if(!d.pose||typeof d.pose!=="object")d.pose={fav:[],done:[]};
+  if(!Array.isArray(d.pose.fav))d.pose.fav=[];
+  if(!Array.isArray(d.pose.done))d.pose.done=[];
   if(!d._ts)d._ts=Date.now();
   return d;
 }
@@ -8315,7 +8415,7 @@ function switchTab(t){
   document.getElementById("page-title").innerHTML=info.title+' <span class="sparkle"></span>';
   document.getElementById("page-subtitle").textContent=info.sub;
   if(t==="home")renderOverview();
-  else if(t==="plan")setPlanTab(_planTab||"plan");else if(t==="course")renderCourse();else if(t==="hot")renderHot();else if(t==="job")renderJobs();else if(t==="read")renderRead();
+  else if(t==="plan")setPlanTab(_planTab||"plan");else if(t==="course"){renderCourse();if(POSE_SUB_716==="pose")renderPose();}else if(t==="hot")renderHot();else if(t==="job")renderJobs();else if(t==="read")renderRead();
   else if(t==="okr")renderOKRs();else if(t==="gear")renderGears();else if(t==="review")renderReviews();else if(t==="idea")renderIdeas();
   else if(t==="schedule")renderSchedule();
   else if(t==="works")renderWorks();else if(t==="bookings")renderBookings();else if(t==="shoot")renderShoot();
@@ -8408,7 +8508,7 @@ function renderOverview(){
       ?`/* 日历已在右侧栏 */`
       :(c.tab?`switchTab('${c.nav}');setPlanTab('${c.tab}')`:(c.nav==='job'?'openJobTab690()':`switchTab('${c.nav}')`));
     return `<div class="ov-card" onclick="${clickAction}" style="--ov:${c.color}">
-      <div class="ov-top"><span class="ov-icon">${c.icon}</span><span class="ov-title">${c.title}</span></div>
+      <div class="ov-top"><span class="ov-icon">${c.icon}</span><span class="ov-title">${c.title}</span>${c.nav==='course'?'<span class="ov-quick" onclick="event.stopPropagation();openPose716()" title="按婚礼流程速查美姿">💃 美姿速查</span>':''}</div>
       <div class="ov-num-row"><span class="ov-num">${c.big}</span><span class="ov-pct">${c.pct}%</span></div>
       <div class="ov-sub">${c.sub}</div>
       <div class="ov-bar"><i style="width:${c.pct}%"></i></div>
@@ -10221,6 +10321,492 @@ function sortByTime(){
 /* ==================== 课程 ==================== */
 /* v6.03：课程渲染安全化 —— 颜色白名单（防止 style 注入）+ 文本转义 */
 function modColor(m){var c=String((m&&m.color)||"");return /^#[0-9a-fA-F]{3,8}$/.test(c)?c:"#8b5cf6";}
+
+/* ==================== v7.16 婚礼美姿速查（按 meiziai.cn 流程结构复刻，融入摄影学习） ====================
+   功能对齐：分类 / 21 环节 / 场景筛选 / 搜索 / 收藏 / 详情 / 现场速查计时 / 原站跳转。
+   内容口径：姿势要点、机位、引导话术来自「光影」专家手册与老师口径；不搬运原站会员图片。 */
+const POSE_FLOWS_716=[
+  {k:"all",n:"全流程"},{k:"pre",n:"婚前"},{k:"jieqin",n:"接亲"},{k:"yishi",n:"仪式"},
+  {k:"heying",n:"合影"},{k:"jingjiu",n:"敬酒"},{k:"daily",n:"日常"},{k:"fav",n:"⭐ 我的收藏"}
+];
+/* [环节名, 分类, 流程标签, 原站stageId, 图标, 主色, 场景列表, 姿势列表]
+   姿势：[编号, 名称, 场景, 站位与手势, 引导话术, 机位镜头, 光线与避坑] */
+const POSE_STAGES_716=[
+ ["化妆","新娘","pre",15,"💄","#e879a8",["室内","镜前"],[
+  ["HZ01","镜中侧颜","室内","新娘侧坐镜前，一手轻托腮、一手自然放膝，肩线放松",
+   "别看镜头，看镜子里的自己，把下巴轻轻往前送一点，肩膀放下来",
+   "50mm / 85mm，从镜面斜侧 45° 取景，带出镜框与化妆师","窗光主光，GC30R 弱辅；侧拍避正脸大小脸，别挡化妆师动线"],
+  ["HZ02","睫毛特写","室内","新娘微低头、目光向下，手部自然搭在膝上或轻握捧花",
+   "眼睛慢慢往下看，别用力眨眼，保持三秒我连拍",
+   "85mm，近景对焦睫毛与眼部，浅景深虚化背景","窗光从侧前方来，眼神光要干净；快门 ≥1/125"],
+  ["HZ03","妆成回头","室内","化妆收尾，新娘从镜前缓缓转身，手轻提裙摆或拢发",
+   "妆化好了，慢慢回头看一下，给我一个最自然的表情",
+   "50mm，中景，机位略低于视线，带出窗光层次","不可逆瞬间优先，先保这一张再补细节；关闪做氛围"]
+ ]],
+ ["晨袍","新娘","pre",3,"👘","#f0abfc",["室内","床边","窗边"],[
+  ["CP01","窗边回眸","窗边","身体侧对窗，一手轻扶窗框，回头看镜头，重心放后脚",
+   "身体别转正，就侧着，回头看我一下，笑得松一点",
+   "50mm / 85mm，侧光位，带窗纱做前景","窗光做主光，逆光时 V1 轻补眼；侧拍有立体感"],
+  ["CP02","床边坐姿","床边","侧坐床沿，双手撑床或一手拿晨袍袖，双腿并拢斜放",
+   "坐稳了，脚尖往这边伸一点，腰轻轻直起来，看窗外",
+   "35mm / 50mm，略高机位俯拍，压掉杂乱背景","背景乱时举高相机向下俯拍，避开人群与杂物"],
+  ["CP03","晨袍互动","室内","与伴娘并肩或背对背，手持晨袍袖口自然笑闹",
+   "你们俩对看一下，别看镜头，我就抓你们笑的那一秒",
+   "28-75mm，中景，留出互动空间","摆拍优先关闪用常亮灯，保房间氛围"]
+ ]],
+ ["订婚","新娘","pre",1,"💍","#f59e0b",["室内","中式厅堂","室外"],[
+  ["DH01","桌前执手","中式厅堂","两人并肩坐或侧身对坐，双手交叠放桌面，身体微微靠向对方",
+   "手轻轻搭在一起，不用看镜头，看着对方笑一下",
+   "50mm，中近景，桌面高度略俯，带出定婚书与茶具","顶灯偏黄时中间调向洋红/蓝轻拉，先保肤色"],
+  ["DH02","侧身递茶","中式厅堂","新娘侧身双手递茶，新郎微倾身接，目光落在茶杯",
+   "递的时候慢一点，别急着抬头，我抓手和表情",
+   "50mm / 85mm，侧面 45°，避开正脸平视","侧拍避大小脸，用余光带出中式背景"],
+  ["DH03","订婚戒特写","室内","两人手指交握，戒指朝上，另一只手轻扶手背",
+   "手指放松一点，把戒指这面转给我，别攥紧",
+   "85mm 近景，对焦戒指与指节，F2.8-F4","手部易偏暗，局部小幅提亮，脸颈手色温要一致"]
+ ]],
+ ["领证","新娘","pre",2,"📜","#fb7185",["室内","室外"],[
+  ["LZ01","持证并肩","室内","两人并肩手持结婚证，证放胸前略倾斜，身体侧靠",
+   "证举低一点，别挡脸，两个人往中间靠半步",
+   "35mm / 50mm，平视中景，避开窗口过曝","证件反光用侧光或轻转角度，别用直闪正打"],
+  ["LZ02","盖章瞬间","室内","低头签字或盖印，手与证件同框，另一手轻扶桌面",
+   "慢慢写，别抬头，我拍手和证",
+   "50mm，桌面斜上方，近景","顶灯下注意肤色偏黄，白平衡按现场锁定"],
+  ["LZ03","门外牵手","室外","背对镜头牵手走出门，或回头相视笑，步子放慢",
+   "往前走两步，牵着手，到门口回头看我一下",
+   "35mm / 50mm，低机位跟拍，带出门头与光影","外景自然光优先，快门 ≥1/250，侧拍避正脸"]
+ ]],
+ ["秀禾","新娘","jieqin,heying",4,"🧧","#ef4444",["室内","中式厅堂","婚房"],[
+  ["XH01","婚房端坐","婚房","端坐床沿，双手交叠放膝，背挺直但肩放松，脚尖并拢略斜",
+   "腰轻轻立起来，手放腿上，下巴微收，看我这边",
+   "50mm / 85mm，正面略偏 15°，中景带婚房布置","先拍侧面再补正脸；正脸大小脸明显就换侧"],
+  ["XH02","凤冠侧影","室内","侧身站立，一手轻扶袖口或耳饰，头微转露出凤冠轮廓",
+   "头慢慢转过来一点点，别转太多，停一下",
+   "85mm，侧逆光，近景带发饰与轮廓","发丝光必须高位打灯、往后放并加标准罩，别照到脸"],
+  ["XH03","执扇半遮","中式厅堂","团扇轻遮下半张脸或置于胸前，目光柔和看向前方",
+   "扇子举到这儿，只露眼睛，眼神放软一点",
+   "85mm，中近景，扇面做前景层次","红色礼服配暗背景更突出，压背景别动主体"],
+  ["XH04","敬茶跪坐","室内","跪坐或侧坐敬茶，双手捧杯，身体微前倾，目光落在长辈",
+   "慢慢递过去，别看镜头，等长辈接住再抬头",
+   "35mm / 50mm，侧位中景，同时带出长辈表情","不可逆瞬间优先，快门 ≥1/250，不临时改复杂灯"],
+  ["XH05","秀禾合影","婚房","与父母或新郎并肩，新人略前半步，长辈坐或站两侧",
+   "爸爸妈妈往中间靠一点，新娘稍微前半个身位",
+   "28-75mm，F4-F5.6，主光侧前、辅光弱一档","合影确认所有人都睁眼，人数多时高机位避杂乱"]
+ ]],
+ ["西装","新郎","jieqin",16,"🤵","#3b82f6",["室内","床边","窗边"],[
+  ["XZ01","窗边整理袖扣","窗边","侧身站立，一手整理另一手袖扣，低头看手，肩线放松",
+   "慢慢扣，别抬头，我抓手和侧脸",
+   "85mm，侧光中近景，带出窗边光比","窗光主光，GC150 侧后补轮廓，关闪保氛围"],
+  ["XZ02","持捧花等待","室内","单手持捧花或胸花自然垂放，身体微侧，目光看向门口",
+   "看向门那边，别笑太用力，等她进来那一秒",
+   "50mm，中景，留出门方向的空间","First Look 前不要提前给新娘看，机位提前定好"],
+  ["XZ03","新郎侧影","室内","侧身靠墙或门框，双手插袋，下巴微收，视线放远",
+   "身体靠稳，眼睛看远处，别动，三秒",
+   "85mm，侧逆光，发丝光高位打灯并加罩","避免正脸平视；暗场用 GC150 打暖色氛围光"]
+ ]],
+ ["父母伴娘团","新娘","jieqin,heying",5,"👭","#a78bfa",["室内","婚房"],[
+  ["FM01","伴娘簇拥","婚房","新娘坐中间，伴娘半围在侧后方，手部自然搭肩或扶椅背",
+   "大家往中间靠一点，别站成一排，笑得自然些",
+   "28-75mm，中景，略高机位避免后排被挡","高机位俯拍避人群，背景只到椅子或花柱"],
+  ["FM02","母亲整理婚纱","室内","母亲侧后替女儿理裙摆或头纱，两人相视或都低头看婚纱",
+   "妈妈慢一点整理，别看镜头，我再抓一张你们对看的",
+   "50mm，侧面中近景，带出母女手部与表情","情绪优先，快门 ≥1/250，窗光不足再弱补"],
+  ["FM03","父母同框","室内","父母并肩，新人站中间略前半步，手自然搭在父母肩后",
+   "叔叔阿姨往中间靠半步，新娘新郎稍微前一点",
+   "28-75mm，F4-F5.6，主光侧前","确认四人都睁眼、脸不被头纱遮挡"]
+ ]],
+ ["父母伴郎团","新郎","jieqin,heying",18,"👬","#60a5fa",["室内","婚房"],[
+  ["BL01","伴郎簇拥","婚房","新郎居中，伴郎前后错落站位，手搭肩或举拳互动",
+   "别排成一字，前后错开，看我这边笑一下",
+   "28-75mm，中景，略高机位","人数多时 F4-F5.6 保证人人清晰"],
+  ["BL02","父亲整理领带","室内","父亲替新郎正领带或拍肩，两人侧身相对，目光自然",
+   "爸，慢一点，我再抓一下这个动作",
+   "50mm / 85mm，侧面近景，带出表情与手","室内暖光注意肤色，先保人脸不黄"],
+  ["BL03","接亲出发合影","室内","伴郎团围在新郎身后，门框做前景，动作放松有层次",
+   "门打开那一刻别动，等我数三二一",
+   "28-75mm，中景，门框做前景","快门 ≥1/250，复杂光下 V1 用 M 档控输出"]
+ ]],
+ ["接亲合影","新娘","jieqin,heying",6,"🚪","#f97316",["室内","婚房","走廊"],[
+  ["JQ01","敲门瞬间","婚房","新郎与伴郎在门外敲门、递红包，新娘方在门内回应，只拍门内外表情",
+   "敲慢一点，等里面回应，我两边都要抓",
+   "28-75mm，门外斜侧，带门牌与红包","动线乱，灯别挡路；快门 ≥1/125，复杂光 V1 用 M"],
+  ["JQ02","找到新娘","婚房","新郎进门后走到新娘面前，单膝或俯身献花，新娘坐着微微前倾",
+   "找到她了，慢慢把花递过去，别急着抱，我抓这一下",
+   "35mm / 50mm，侧面中景，同时带出双方表情","不可逆瞬间优先；关闪用常亮灯保婚房氛围"],
+  ["JQ03","游戏互动","婚房","伴郎伴娘围成半圈，新人居中，动作夸张但脸不被道具挡",
+   "道具举低一点，别挡脸，我看你们的反应",
+   "28-75mm，中景，半圈机位绕圈找角度","多绕圈找前景，侧拍避正脸大小脸"],
+  ["JQ04","接亲大合影","婚房","新人居中坐，双方亲友分列两侧，前排蹲、后排站，错落不遮脸",
+   "前排蹲低一点，后面往中间收，所有人都看镜头",
+   "28-75mm，F5.6，略高机位，确认全员入画","逐个数有没有闭眼；杂乱背景用高机位压掉"],
+  ["JQ05","拥抱转身","婚房","新郎牵起新娘转身向门口，两人肩并肩，手自然交握",
+   "慢慢转过去，别急着走，我拍背影和牵手",
+   "35mm，中景跟拍，带出婚房与门口光线","背光时用 GC150 侧后打暖色氛围光，不直闪"]
+ ]],
+ ["出门上车","新娘","jieqin",7,"🚗","#fbbf24",["室外","走廊","门头"],[
+  ["CM01","跨门槛","门头","新娘一手提裙摆、一手挽新郎，低头慢步跨过门槛",
+   "裙子提一点，慢慢走，别看脚下太久",
+   "35mm，侧面中景，带门头与楼梯","快门 ≥1/250，地砖反光看直方图不照抄数值"],
+  ["CM02","上车回眸","室外","新娘侧身坐进车里，一手扶车顶，回头看镜头或看新郎",
+   "坐稳之前回头看我一眼，笑容放松一点",
+   "28-75mm，车门外斜侧，中景","自然光优先，必要时 V1 轻补眼，别打亮整条街"],
+  ["CM03","车队出发","室外","新人车窗内并肩或对视，车门外带出车队与街景",
+   "别动，看对方一眼，我拍车窗这个画面",
+   "50mm / 70-200mm，斜侧抓拍，避免玻璃强反光","偏振或换角度避反光；快门 ≥1/250"]
+ ]],
+ ["First Look","新娘","yishi",13,"✨","#c084fc",["室内","室外","走廊"],[
+  ["FL01","转身瞬间","走廊","新郎背对，新娘轻拍其肩，新郎回头看到新娘的第一反应",
+   "拍一下他肩膀，回头那一下别憋着，我连拍",
+   "50mm / 85mm，侧后位，同时带两人表情","不可逆瞬间优先；关闪用常亮灯，别破坏氛围"],
+  ["FL02","相视而笑","室内","两人面对面站立，距离半步，手自然轻牵或扶肩",
+   "别看镜头，就看对方，笑出来就好",
+   "85mm，侧面中近景，浅景深","氛围光在背后打暖色，发丝光高位加罩"],
+  ["FL03","拥抱","室内","新郎轻拥新娘，新娘头靠肩，双手自然搭背，闭眼或侧脸",
+   "抱近一点，慢慢来就好，我等你们放松下来",
+   "50mm，侧面中景，带出环境层次","快门 ≥1/250；不抢位、不上舞台挡人"]
+ ]],
+ ["外景摆拍","新娘","yishi,heying",8,"🌿","#34d399",["室外","草坪","街景"],[
+  ["WJ01","牵手漫步","草坪","两人并肩牵手向前走，步子放慢，身体微微靠近，不刻意看镜头",
+   "慢慢走，看前面，笑的时候别转头，我抓侧脸",
+   "50mm / 85mm，侧面跟拍，低机位带草地与天空","自然光优先，侧光立体；快门 ≥1/250"],
+  ["WJ02","大光圈特写","室外","新娘侧身，一手撩发或扶头纱，眼神看向侧前方，背景拉远",
+   "头稍微偏一点，眼睛看那边，别动，三秒",
+   "85mm F1.4-F2，近景，背景尽量拉远虚化","老师口径：特写用 1 点多的大光圈虚化杂乱背景"],
+  ["WJ03","背影与光","室外","两人背对镜头并肩站立或相拥，留出大面积环境",
+   "背对我站好，肩膀靠一点，看远处的光",
+   "35mm / 50mm，逆光，人物略暗保留轮廓","逆光人脸别硬拉，先保氛围；必要时 V1 轻补眼"],
+  ["WJ04","坐地相依","草坪","新娘侧坐草地提裙摆，新郎半跪或坐其侧后，手搭肩",
+   "坐低一点，裙摆铺开，两个人靠自然些",
+   "35mm，略高机位，带出环境纵深","地面亮时线性渐变压地面，羽化要大"]
+ ]],
+ ["仪式摆拍","新娘","yishi,heying",9,"💐","#fb7185",["室内","舞台","仪式区"],[
+  ["YS01","入场回眸","仪式区","新娘挽父亲手臂缓步入场，走到中段微微侧头看镜头或看新郎",
+   "走慢一点，到这边回头给我一下，然后继续往前",
+   "70-200mm，通道侧位，不站舞台上挡人","快门 ≥1/250，父母入场走动可拉到 1/300-1/500，ISO 跟上"],
+  ["YS02","交接拥抱","舞台","父亲将新娘手交到新郎手中，随后拥抱女儿，三人自然站位",
+   "交接慢一点，我先拍手，再拍爸爸抱一下",
+   "70-200mm + 28-75mm，侧面中景","不可逆瞬间优先，不临时改复杂灯，不抢位"],
+  ["YS03","誓言对望","舞台","新人面对面站立，手轻牵或握誓词，目光落在对方眼睛",
+   "别看我，看着对方，读慢一点",
+   "70-200mm，侧面中近景，带出舞台光层次","舞台光偏色优先保人脸，背景偏色留给局部"],
+  ["YS04","交换戒指","舞台","两人手指交握，戒指特写与表情各拍一张，手放胸前高度",
+   "手指放松，戒指朝上，慢一点套",
+   "70-200mm 近景 + 85mm 特写，对焦指节与眼神","不可逆瞬间；快门 ≥1/250，高光不溢出"],
+  ["YS05","亲吻与掌声","舞台","新人相拥亲吻，宾客掌声做背景，保留自然情绪",
+   "抱紧一点，别停太短，我连拍三张",
+   "70-200mm，通道侧位中景，带出宾客掌声","高机位或侧位避人群；不站舞台正中挡仪式"]
+ ]],
+ ["仪式抓拍","新娘","yishi",10,"📸","#f43f5e",["室内","舞台","宾客席"],[
+  ["ZP01","父亲表情","宾客席","父亲交接或致词时的真实表情，不摆拍、不打断",
+   "不用看我，您看着他们就好",
+   "70-200mm，侧位中近景，长焦不打扰","快门 1/300-1/500 抓动作，先保情绪再保构图"],
+  ["ZP02","母亲落泪","宾客席","母亲拭泪或鼓掌的侧脸，带出周围亲友氛围",
+   "别提醒她，我就在旁边抓",
+   "70-200mm，侧面，浅景深","关闪保现场氛围，弱光靠 ISO 与快门兜底"],
+  ["ZP03","宾客反应","宾客席","亲友起立、鼓掌、欢呼的真实瞬间，用前景增加层次",
+   "不用管我，该鼓掌鼓掌",
+   "28-75mm / 70-200mm，过道侧位，带前景","亲友多且背景乱时用高机位俯拍避人群"]
+ ]],
+ ["群像","新娘","heying",11,"👨‍👩‍👧‍👦","#14b8a6",["室内","舞台","宴会厅"],[
+  ["QX01","双方父母合影","舞台","父母并排坐或站，新人站中间略前半步，手自然搭肩",
+   "叔叔阿姨靠中间一点，新郎新娘前半个身位",
+   "28-75mm，F4-F5.6，主光侧前、辅光弱一档","逐一确认睁眼，头纱别挡脸"],
+  ["QX02","伴郎伴娘团","宴会厅","伴郎伴娘分列新人两侧，前排蹲后排站，动作轻松",
+   "后排再往中间收半步，别让前排挡住脸",
+   "28-75mm，F5.6，略高机位","人数多时收小光圈，高机位避杂乱背景"],
+  ["QX03","同学同事合影","宴会厅","按桌或GROUP分批拍，新人居中，队列错落不拥挤",
+   "这一组看镜头，三二一，别眨眼",
+   "28-75mm，F5.6，平视或略高","分批拍避免人数过多；按名单核对不漏重要亲友"],
+  ["QX04","全场大合影","宴会厅","前排坐、后排站，新人在正中，两侧对称展开",
+   "前排坐稳，后面抬高一点，所有人看这里",
+   "24-70mm，F8，高机位，确认边缘无裁切","主光侧前、辅光弱一档；快门 ≥1/125，拍完核对全员"]
+ ]],
+ ["敬酒服","新娘","jingjiu",12,"🍷","#e11d48",["室内","宴会厅","走廊"],[
+  ["JJ01","迎宾敬酒","宴会厅","新人并肩持杯，身体侧向前来敬酒的宾客，杯沿略低对方",
+   "杯举低一点，侧身对着长辈，笑得自然些",
+   "28-75mm，中景跟随，带出宾客与桌花","移动快，轻装跟随；V1 跳闪或 GC30R 低功率"],
+  ["JJ02","长辈碰杯","宴会厅","新人微俯身与长辈碰杯，目光落在长辈脸上，另一手自然扶杯底",
+   "慢一点碰，看着叔叔阿姨，别急着走",
+   "35mm / 50mm，侧面中近景，同时带双方表情","长辈脸优先，暖顶灯下中间调轻校，不整体降饱和"],
+  ["JJ03","敬酒回眸","走廊","新人并肩走向下一桌，回头看镜头或相视一笑，裙摆自然摆动",
+   "走两步回头给我一下，裙子不用刻意提",
+   "28-75mm，中景，走廊做纵深","走廊顶灯混光，固定白平衡，不逐张凭感觉调"],
+  ["JJ04","交杯酒","宴会厅","新人手臂交缠共饮交杯酒，身体靠近，眼神自然",
+   "手臂绕稳一点，慢慢喝，我看你们对视那一下",
+   "50mm / 85mm，正面略偏 15°，近景","酒杯高光别过曝；先拍侧面再补正脸"],
+  ["JJ05","敬酒收尾合影","宴会厅","与这一桌宾客站成半圈，新人居中，杯轻举",
+   "大家靠拢一点，杯子放低些，看镜头",
+   "28-75mm，F4-F5.6，略高机位","确认无人被挡、无人闭眼，拍完立刻转下一桌"]
+ ]],
+ ["First Look·新郎","新郎","yishi",13,"🕊","#818cf8",["室内","走廊"],[
+  ["NL01","等待背影","走廊","新郎背对通道站立，双手自然垂放或握捧花，肩线放松",
+   "别回头，等她拍你，站得松一点",
+   "50mm，中景，留出新娘走近的空间","关闪用常亮灯，背景暖光增加层次"]
+ ]],
+ ["静物","新娘","jieqin",14,"💍","#d4a574",["室内","桌面"],[
+  ["JW01","婚鞋与婚纱","室内","婚鞋与婚纱裙摆同框，斜侧摆放带出褶皱与光影",
+   "不用摆人，我拍这组细节",
+   "50mm / 85mm，F2.8-F4，贴近不压平","窗光侧打，保留布料纹理，别用直闪正打"],
+  ["JW02","戒指与手捧","桌面","戒指置于手捧花或丝带上，背景虚化成色块",
+   "放这儿别动，我换个角度",
+   "85mm 近景，F2.8，对焦戒指","高光不死白，收一点高光保金属边缘"],
+  ["JW03","请柬与喜糖","桌面","请柬、喜糖、红包错落摆放，留白干净",
+   "摆好就收手，我拍完叫你",
+   "50mm，45° 俯拍，F4-F5.6","桌面太亮时用线性渐变压底，羽化大"]
+ ]],
+ ["糖水日常","日常","daily",19,"🍮","#fbbf24",["室内","桌面"],[
+  ["TS01","对坐吃糖水","室内","两人对坐，一人勺起糖水递向对方，目光与笑意自然",
+   "喂她一口，别看镜头，我看你们笑",
+   "50mm，侧面中近景，桌面做前景","窗光主光，桌面过亮用线性渐变轻压"],
+  ["TS02","手捧特写","桌面","双手捧碗，热气或勺子做细节，人物虚化",
+   "捧稳一点，慢慢搅一下",
+   "85mm，近景，F2-F2.8","暖光下保肤色，不整体降饱和"]
+ ]],
+ ["海边","日常","daily",20,"🌊","#38bdf8",["室外","海边"],[
+  ["HB01","并肩踏浪","室外","两人并肩赤脚沿水线走，手牵手，裙摆被风带起",
+   "慢慢走，看海，别看镜头",
+   "35mm / 50mm，低机位侧跟，带出海平线","海面反光强，盯直方图保高光，快门 ≥1/500"],
+  ["HB02","风吹头纱","室外","新娘侧身站立，一手扶头纱，风起时回眸或闭眼仰头",
+   "等一阵风来，我再叫你转",
+   "85mm，侧逆光，近景","发丝光高位加罩；逆光脸轻补眼，不破坏氛围"]
+ ]],
+ ["周岁宴","日常","daily",21,"🎂","#f472b6",["室内","宴席"],[
+  ["ZS01","亲子互动","室内","父母与宝宝同框，大人俯身靠近，宝宝坐稳或抓周",
+   "别催宝宝，等他自己拿，我抓这一下",
+   "35mm / 50mm，与宝宝视线齐平，中景","快门 ≥1/250，关闪保宴席氛围，弱光靠 ISO"],
+  ["ZS02","抓周特写","桌面","宝宝伸手抓道具的瞬间，手与表情同框",
+   "让他自己选，别帮他摆",
+   "50mm，桌面高度平视，近景","桌面亮时线性渐变压底，羽化大，别切出硬边"]
+ ]]
+];
+
+let POSE_SUB_716="lessons";
+let POSE_STATE_716={flow:"all",stage:"",scene:"",favOnly:false,q:""};
+let POSE_VIEW_716=[];
+let POSE_SHOOT_716={timer:null,idx:0,sec:5,left:5,paused:false,list:[]};
+
+function poseStore716(){
+  try{
+    if(!DB.pose||typeof DB.pose!=="object")DB.pose={fav:[],done:[]};
+    if(!Array.isArray(DB.pose.fav))DB.pose.fav=[];
+    if(!Array.isArray(DB.pose.done))DB.pose.done=[];
+    return DB.pose;
+  }catch(e){return {fav:[],done:[]};}
+}
+function poseEsc716(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function poseAll716(){
+  var out=[];
+  POSE_STAGES_716.forEach(function(st){
+    var info={name:st[0],cat:st[1],flow:st[2],sid:st[3],icon:st[4],color:st[5],scenes:st[6]};
+    st[7].forEach(function(p){
+      out.push({code:p[0],name:p[1],scene:p[2],pose:p[3],cue:p[4],lens:p[5],light:p[6],stage:info.name,info:info});
+    });
+  });
+  return out;
+}
+function poseLink716(sid){return "http://www.meiziai.cn/#/stage/"+(sid||1);}
+
+function setCourseSub(which){
+  POSE_SUB_716=(which==="pose")?"pose":"lessons";
+  var tabs=document.querySelectorAll("#course-subtabs .ptab");
+  Array.prototype.forEach.call(tabs,function(b){b.classList.toggle("active",b.getAttribute("data-sub")===POSE_SUB_716);});
+  Array.prototype.forEach.call(document.querySelectorAll(".course-lesson-part"),function(el){
+    el.style.display=(POSE_SUB_716==="lessons")?"":"none";
+  });
+  var pv=document.getElementById("course-sub-pose");
+  if(pv)pv.style.display=(POSE_SUB_716==="pose")?"":"none";
+  if(POSE_SUB_716==="pose")renderPose();
+}
+function openPose716(){
+  switchTab("course");
+  setCourseSub("pose");
+  try{document.getElementById("pose-search").focus();}catch(e){}
+}
+function poseToggleFavOnly(){
+  POSE_STATE_716.favOnly=!POSE_STATE_716.favOnly;
+  var b=document.getElementById("pose-fav-btn");
+  if(b)b.classList.toggle("on",POSE_STATE_716.favOnly);
+  renderPose();
+}
+function poseFlowPick(k){
+  POSE_STATE_716.flow=k;
+  POSE_STATE_716.stage="";
+  POSE_STATE_716.scene="";
+  renderPose();
+}
+function poseStagePick(name){
+  POSE_STATE_716.stage=(POSE_STATE_716.stage===name)?"":name;
+  POSE_STATE_716.scene="";
+  renderPose();
+}
+function poseScenePick(sc){
+  POSE_STATE_716.scene=(POSE_STATE_716.scene===sc)?"":sc;
+  renderPose();
+}
+function poseMatchFlow716(st,flow){
+  if(flow==="all")return true;
+  if(flow==="fav")return true;
+  return String(st[2]||"").split(",").indexOf(flow)>=0;
+}
+function poseFiltered716(){
+  var st=poseStore716(),q=String(POSE_STATE_716.q||"").trim().toLowerCase();
+  var all=poseAll716();
+  return all.filter(function(p){
+    if(POSE_STATE_716.favOnly && st.fav.indexOf(p.code)<0)return false;
+    if(POSE_STATE_716.flow!=="all" && POSE_STATE_716.flow!=="fav" && !poseMatchFlow716(
+        POSE_STAGES_716.filter(function(x){return x[0]===p.stage;})[0]||[],POSE_STATE_716.flow))return false;
+    if(POSE_STATE_716.stage && p.stage!==POSE_STATE_716.stage)return false;
+    if(POSE_STATE_716.scene && p.scene!==POSE_STATE_716.scene && p.info.scenes.indexOf(POSE_STATE_716.scene)<0)return false;
+    if(q){
+      var hay=[p.code,p.name,p.stage,p.scene,p.pose,p.cue,p.lens,p.light,p.info.cat].join(" ").toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+}
+function renderPose(){
+  var st=poseStore716(),state=POSE_STATE_716;
+  var chips=document.getElementById("pose-flow-chips");
+  if(chips)chips.innerHTML=POSE_FLOWS_716.map(function(f){
+    return '<button class="pose-chip'+(state.flow===f.k?' on':'')+'" onclick="poseFlowPick(\''+f.k+'\')" type="button">'+f.n+'</button>';
+  }).join("");
+  var flowStages=POSE_STAGES_716.filter(function(x){return poseMatchFlow716(x,state.flow);});
+  var flow=document.getElementById("pose-flow");
+  if(flow)flow.innerHTML=flowStages.map(function(x){
+    var fav=x[7].some(function(p){return st.fav.indexOf(p[0])>=0;});
+    return '<button class="pose-stage'+(state.stage===x[0]?' on':'')+'" onclick="poseStagePick(\''+poseEsc716(x[0])+'\')" type="button" style="--pc:'+x[5]+'">'+
+      (fav?'<span class="ps-star">⭐</span>':'')+
+      '<span class="ps-ic">'+x[4]+'</span><span class="ps-nm">'+poseEsc716(x[0])+'</span>'+
+      '<span class="ps-meta">'+x[7].length+' 姿势</span></button>';
+  }).join("");
+  var activeStage=POSE_STAGES_716.filter(function(x){return x[0]===(state.stage||(flowStages[0]&&flowStages[0][0]));})[0];
+  var scenes=document.getElementById("pose-scenes");
+  if(scenes){
+    var sl=activeStage?activeStage[6]:[];
+    scenes.innerHTML='<span>场景：</span><button class="pose-chip'+(state.scene===''?' on':'')+'" onclick="poseScenePick(\'\')" type="button">全部</button>'+
+      sl.map(function(sc){return '<button class="pose-chip'+(state.scene===sc?' on':'')+'" onclick="poseScenePick(\''+poseEsc716(sc)+'\')" type="button">'+poseEsc716(sc)+'</button>';}).join("")+
+      '<span style="margin-left:auto">共 '+POSE_STAGES_716.length+' 环节 · '+poseAll716().length+' 条姿势要点'+
+      '<a href="'+poseLink716(activeStage?activeStage[3]:1)+'" target="_blank" rel="noopener" style="margin-left:8px;color:var(--gold)">↗ 看原站图库</a></span>';
+  }
+  var list=poseFiltered716();POSE_VIEW_716=list;
+  var grid=document.getElementById("pose-grid");
+  if(!grid)return;
+  if(!list.length){grid.innerHTML='<div class="pose-empty">没有匹配的姿势。换个环节、场景或关键词试试；或点「全流程」查看全部。</div>';return;}
+  grid.innerHTML=list.map(function(p){
+    var isFav=st.fav.indexOf(p.code)>=0, isDone=st.done.indexOf(p.code)>=0;
+    return '<div class="pose-card" style="--pc:'+p.info.color+'" onclick="poseOpen(\''+p.code+'\')">'+
+      '<div class="pc-visual"><span class="pc-ico">'+p.info.icon+'</span><span class="pc-code">'+poseEsc716(p.code)+'</span>'+
+      '<span class="pc-badge">'+poseEsc716(p.scene)+'</span></div>'+
+      '<div class="pc-body"><div class="pc-name">'+poseEsc716(p.name)+'</div>'+
+      '<div class="pc-pose">'+poseEsc716(p.pose)+'</div>'+
+      '<div class="pc-foot"><span>'+poseEsc716(p.stage)+' · '+poseEsc716(p.lens.split("，")[0])+'</span>'+
+      '<span class="pc-acts"><button class="pose-mini'+(isDone?' done':'')+'" onclick="event.stopPropagation();poseDone(\''+p.code+'\')" title="标记已拍">'+(isDone?'✓已拍':'待拍')+'</button>'+
+      '<button class="pose-mini'+(isFav?' on':'')+'" onclick="event.stopPropagation();poseFav(\''+p.code+'\')" title="收藏">'+(isFav?'★':'☆')+'</button></span></div></div></div>';
+  }).join("");
+}
+function poseFind716(code){return poseAll716().filter(function(p){return p.code===code;})[0]||null;}
+function poseFav(code){
+  var st=poseStore716(),i=st.fav.indexOf(code);
+  if(i>=0)st.fav.splice(i,1);else st.fav.push(code);
+  save();renderPose();
+  var m=document.getElementById("pose-modal");
+  if(m&&m.classList.contains("on"))poseOpen(code);
+  toast(i>=0?"已取消收藏":"已收藏 💃","ok");
+}
+function poseDone(code){
+  var st=poseStore716(),i=st.done.indexOf(code);
+  if(i>=0)st.done.splice(i,1);else st.done.push(code);
+  save();renderPose();
+  var m=document.getElementById("pose-modal");
+  if(m&&m.classList.contains("on"))poseOpen(code);
+  toast(i>=0?"已取消已拍标记":"已标记为已拍 ✓","ok");
+}
+function poseCopyCue(code){
+  var p=poseFind716(code);if(!p)return;
+  var text=p.stage+" · "+p.code+" "+p.name+"\n引导："+p.cue+"\n站位："+p.pose+"\n机位："+p.lens+"\n要点："+p.light;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text);toast("已复制引导话术 ✓","ok");return;}
+  }catch(e){}
+  var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");toast("已复制引导话术 ✓","ok");}catch(e){toast("复制失败，请手动选中","warn");}
+  try{ta.remove();}catch(e){}
+}
+function poseOpen(code){
+  var p=poseFind716(code);if(!p)return;
+  var st=poseStore716(),isFav=st.fav.indexOf(code)>=0,isDone=st.done.indexOf(code)>=0;
+  var idx=-1;for(var i=0;i<POSE_VIEW_716.length;i++){if(POSE_VIEW_716[i].code===code){idx=i;break;}}
+  var prev=idx>0?POSE_VIEW_716[idx-1].code:"",next=idx>=0&&idx<POSE_VIEW_716.length-1?POSE_VIEW_716[idx+1].code:"";
+  var dlg=document.getElementById("pose-dlg");
+  dlg.innerHTML='<div class="pose-dlg-hd"><div><h3>'+poseEsc716(p.code)+' · '+poseEsc716(p.name)+'</h3>'+
+    '<div class="pd-sub">'+poseEsc716(p.info.cat)+' / '+poseEsc716(p.stage)+' / '+poseEsc716(p.scene)+' · 机位 '+poseEsc716(p.lens)+'</div></div>'+
+    '<button class="btn ghost sm" onclick="poseClose()" type="button">✕ 关闭</button></div>'+
+    '<div class="pose-dlg-grid">'+
+    '<div class="pose-blk"><div class="pb-t">站位与手势</div><div class="pb-v">'+poseEsc716(p.pose)+'</div></div>'+
+    '<div class="pose-blk pose-cue"><div class="pb-t">现场引导话术（可直接念）</div><div class="pb-v">'+poseEsc716(p.cue)+'</div></div>'+
+    '<div class="pose-blk"><div class="pb-t">机位与镜头</div><div class="pb-v">'+poseEsc716(p.lens)+'</div></div>'+
+    '<div class="pose-blk"><div class="pb-t">光线与避坑（老师口径优先）</div><div class="pb-v">'+poseEsc716(p.light)+'</div></div>'+
+    '</div><div class="pose-dlg-ft">'+
+    '<button class="btn sm" onclick="poseFav(\''+code+'\')" type="button">'+(isFav?'★ 已收藏':'☆ 收藏')+'</button>'+
+    '<button class="btn sm" onclick="poseDone(\''+code+'\')" type="button">'+(isDone?'✓ 已拍':'○ 标记已拍')+'</button>'+
+    '<button class="btn ghost sm" onclick="poseCopyCue(\''+code+'\')" type="button">📋 复制引导话术</button>'+
+    (prev?'<button class="btn ghost sm" onclick="poseOpen(\''+prev+'\')" type="button">◀ 上一张</button>':'')+
+    (next?'<button class="btn ghost sm" onclick="poseOpen(\''+next+'\')" type="button">下一张 ▶</button>':'')+
+    '<a class="btn ghost sm" href="'+poseLink716(p.info.sid)+'" target="_blank" rel="noopener" style="text-decoration:none;margin-left:auto">↗ 原站看该环节大图</a>'+
+    '</div>';
+  var m=document.getElementById("pose-modal");if(m)m.classList.add("on");
+}
+function poseClose(){var m=document.getElementById("pose-modal");if(m)m.classList.remove("on");}
+
+/* 现场速查模式（复刻原站 startShoot：按筛选逐张轮换 + 倒计时 + 大字引导） */
+function poseShootRender(){
+  var el=document.getElementById("pose-shoot");if(!el)return;
+  var list=POSE_SHOOT_716.list,p=list[POSE_SHOOT_716.idx];
+  if(!p){poseShootStop();return;}
+  var pct=Math.round((POSE_SHOOT_716.left/POSE_SHOOT_716.sec)*100);
+  el.innerHTML='<div class="sh-top">现场速查 · '+poseEsc716(p.stage)+' · '+(POSE_SHOOT_716.idx+1)+' / '+list.length+'</div>'+
+    '<div class="sh-code">'+poseEsc716(p.code)+'</div>'+
+    '<div class="sh-name">'+poseEsc716(p.name)+'</div>'+
+    '<div class="sh-cue">'+poseEsc716(p.cue)+'</div>'+
+    '<div class="sh-meta">站位：'+poseEsc716(p.pose)+'<br>机位：'+poseEsc716(p.lens)+'　｜　'+poseEsc716(p.light)+'</div>'+
+    '<div class="sh-bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="sh-ctrls">'+
+    '<button onclick="poseShootStep(-1)" type="button">◀ 上一张</button>'+
+    '<button onclick="poseShootTogglePause()" type="button">'+(POSE_SHOOT_716.paused?'▶ 继续':'⏸ 暂停')+'</button>'+
+    '<button onclick="poseShootStep(1)" type="button">下一张 ▶</button>'+
+    '<button onclick="poseShootSec(5)" type="button">5 秒</button>'+
+    '<button onclick="poseShootSec(10)" type="button">10 秒</button>'+
+    '<button onclick="poseShootSec(15)" type="button">15 秒</button>'+
+    '<button onclick="poseShootStop()" type="button">✕ 退出</button>'+
+    '</div>';
+}
+function poseShootStart(){
+  var list=POSE_VIEW_716.length?POSE_VIEW_716:poseFiltered716();
+  if(!list.length){toast("当前筛选没有姿势，先选一个环节","warn");return;}
+  poseShootStop(true);
+  POSE_SHOOT_716={timer:null,idx:0,sec:5,left:5,paused:false,list:list};
+  var el=document.getElementById("pose-shoot");if(el)el.classList.add("on");
+  POSE_SHOOT_716.timer=setInterval(function(){
+    if(POSE_SHOOT_716.paused)return;
+    POSE_SHOOT_716.left--;
+    if(POSE_SHOOT_716.left<=0){poseShootStep(1);return;}
+    poseShootRender();
+  },1000);
+  poseShootRender();
+}
+function poseShootStep(d){
+  var n=POSE_SHOOT_716.list.length;if(!n)return;
+  POSE_SHOOT_716.idx=(POSE_SHOOT_716.idx+d+n)%n;
+  POSE_SHOOT_716.left=POSE_SHOOT_716.sec;
+  poseShootRender();
+}
+function poseShootSec(n){POSE_SHOOT_716.sec=n;POSE_SHOOT_716.left=n;poseShootRender();}
+function poseShootTogglePause(){POSE_SHOOT_716.paused=!POSE_SHOOT_716.paused;poseShootRender();}
+function poseShootStop(silent){
+  if(POSE_SHOOT_716.timer)clearInterval(POSE_SHOOT_716.timer);
+  POSE_SHOOT_716.timer=null;
+  var el=document.getElementById("pose-shoot");if(el)el.classList.remove("on");
+  if(!silent)poseClose();
+}
 function renderCourse(){
   /* 总进度 */
   var totalL=0,doneL=0;
@@ -16865,7 +17451,7 @@ async function applySync(){
 /* 全量重渲染（同步后调用）*/
 function renderAll(){
   fillBanPlan();
-  if(curTab==="home")renderOverview();else if(curTab==="plan"){renderPeriodBar();renderPlan();}else if(curTab==="course")renderCourse();else if(curTab==="hot")renderHot();else if(curTab==="job")renderJobs();else if(curTab==="read")renderRead();
+  if(curTab==="home")renderOverview();else if(curTab==="plan"){renderPeriodBar();renderPlan();}else if(curTab==="course"){renderCourse();if(POSE_SUB_716==="pose")renderPose();}else if(curTab==="hot")renderHot();else if(curTab==="job")renderJobs();else if(curTab==="read")renderRead();
   else if(curTab==="okr")renderOKRs();else if(curTab==="gear")renderGears();else if(curTab==="review")renderReviews();else if(curTab==="idea")renderIdeas();
   else if(curTab==="schedule")renderSchedule();
   renderWeekBar();
