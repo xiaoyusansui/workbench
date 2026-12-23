@@ -5937,7 +5937,7 @@ window.QRCode = {
             <button class="btn ghost" id="plan-bulk-done" onclick="planBatchDone()" title="把选中事项批量标记为完成">✓ 批量完成</button>
             <button class="btn ghost" id="plan-bulk-del" onclick="planBatchDelete()" title="批量删除选中事项（可快照回滚）">🗑 批量删除</button>
           </span>
-          <button class="btn ghost" onclick="save();toast('已保存')" title="立即保存到本地并触发云端同步" data-page-node-id="tRkTG544G4v1Ua50jD2KZq">💾 保存</button>
+          <button class="btn ghost" onclick="saveNow715()" title="立即保存到本地并立刻同步到云端" data-page-node-id="tRkTG544G4v1Ua50jD2KZq">💾 保存</button>
           <button class="btn" onclick="addRowPlan()" data-page-node-id="WgLonM2Ay3oecDCXxjognI">＋ 新增</button>
           <button class="btn ghost" onclick="savePlanTemplate()" data-page-node-id="v636TmpSave">📑 存为模板</button>
           <button class="btn ghost" onclick="cloneLastPlan()" data-page-node-id="v636TmpClone">♻ 克隆上次</button>
@@ -8046,6 +8046,26 @@ function save(){
   }
   if(cloudMode&&ghUser&&ghToken)scheduleCloudPush();
 }
+/* v7.15：工具条「💾 保存」——立即落盘并立刻推云端，给明确回执。
+   以前是 save() + toast('已保存')，但 save() 只把推送排进 1.5s 的 debounce，
+   用户看到「已保存」却可能根本没同步上；关页面/刷新后另一端的旧快照又把状态带回来。
+   现在取消该次 debounce、直接 cloudPush，并按同步状态说实话。 */
+function saveNow715(){
+  try{
+    save();
+    if(cloudMode&&ghUser&&ghToken){
+      try{if(cloudPushTimer)clearTimeout(cloudPushTimer);}catch(e){}
+      Promise.resolve(cloudPush()).then(function(){
+        if(window.__wbSyncKind==="err"){
+          toast("本地已保存，云端同步失败："+(window.__wbSyncErrKind==="auth"?"令牌失效，请重设":"稍后自动重试"),"warn");
+        }else{ toast("已保存到云端 ✓ "+timeStr(),"ok"); }
+      }).catch(function(){toast("本地已保存，云端同步失败，稍后自动重试","warn");});
+    }else{
+      toast("已保存到本机（未登录云端，换设备看不到）","warn");
+    }
+  }catch(e){ toast("保存失败："+(e&&e.message||e),"err"); }
+}
+
 /* v6.63：系统自动补录（种子补齐/器材重分类）专用保存——写盘但不刷新 _ts、不当成用户编辑、
    不触发 push 调度。原因：这类迁移在每台设备启动时都会跑一次，若用 save() 顶高 _ts，
    后打开的设备会被 cloudPull 误判成「本地较新」而反向推送，用它较旧的本地数据冲掉云端最新数据。
@@ -16649,7 +16669,8 @@ function renderSafetyList685(){
 let pushTimer=null;
 function schedulePush(){clearTimeout(pushTimer);pushTimer=setTimeout(syncPush,800);}
 let cloudPushTimer=null;
-function scheduleCloudPush(){if(cloudPushTimer)clearTimeout(cloudPushTimer);cloudPushTimer=setTimeout(()=>{if(cloudMode&&ghUser&&ghToken)cloudPush();},1500);}
+/* v7.15：1500ms→600ms，点「完成」这类单步改动更快上云，减少刷新/关页面的丢失窗口（409 已有 v7.01 重试） */
+function scheduleCloudPush(){if(cloudPushTimer)clearTimeout(cloudPushTimer);cloudPushTimer=setTimeout(()=>{if(cloudMode&&ghUser&&ghToken)cloudPush();},600);}
 function timeStr(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${p(d.getHours())}:${p(d.getMinutes())}`;}
 /* ===== v6.75 同步状态语义：pending=编辑窗口期跳过拉取，不误报已同步 ===== */
 /* v6.75 同步状态语义（纯函数，可 node 单测 / 注入 HTML 复用）
@@ -17030,6 +17051,8 @@ async function getSyncBackend(){
 function resetSyncBackend(){_syncBackend=null;_syncFileSha=null;}
 
 async function cloudPull(){
+  /* v7.15：区分「云端确实没建数据」和「拉取被跳过/读取失败」，只有前者才允许登录时把本地推上去 */
+  window.__wbCloudEmpty=false;
   if(!ghUser||!ghToken)return false;
   if(shouldSkipCloudPull()){setSyncStatus("pending","编辑中，暂未同步");return false;}
   try{
@@ -17037,9 +17060,9 @@ async function cloudPull(){
     let raw;
     if(backend==="repo"){
       raw=await repoRead();
-      if(!raw)return false;   /* 仓库可访问但文件还没建=云端还没有数据 */
+      if(!raw){window.__wbCloudEmpty=true;return false;}   /* 仓库可访问但文件还没建=云端还没有数据 */
     }else{
-      const id=await getGistId();if(!id)return false;
+      const id=await getGistId();if(!id){window.__wbCloudEmpty=true;return false;}
       const g=await ghReq("/gists/"+id);
       const fn=Object.keys(g.files)[0];if(!fn||!g.files[fn].content)return false;
       raw=JSON.parse(g.files[fn].content);
@@ -17172,8 +17195,14 @@ async function doLogin(email,pwd,msg){
   ghUser={email,pwd,pwdHash:await simpleHash(pwd),regTime:userInfo?userInfo.regTime:null};
   cloudMode=true;
   const pulled=await cloudPull();
-  if(!pulled){
+  /* v7.15：以前 cloudPull 返回 false 就无条件 cloudPush，编辑窗口期被跳过/云端读取失败时
+     会把本机旧快照推上云、覆盖别端刚点的「完成」——用户症状「昨天点了完成，今天又出现」。
+     现在只有云端确实还没建数据才推本地；被跳过时 8.5 秒后自动补拉一次。 */
+  if(!pulled && window.__wbCloudEmpty){
     if(Object.keys(DB).length>1||(DB.rows&&DB.rows.length>0)){await cloudPush();}
+  }
+  if(window.__wbSyncKind==="pending"){
+    setTimeout(function(){if(cloudMode&&ghUser&&ghToken&&!shouldSkipCloudPull())cloudPull();},8500);
   }
   localStorage.setItem(CLOUD_KEY_PREFIX+"user",JSON.stringify({email,pwdHash:await simpleHash(pwd),regTime:ghUser.regTime||new Date().toISOString()}));
   updateAccountUI();hideAuthGate();
