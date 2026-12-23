@@ -5768,7 +5768,7 @@ window.QRCode = {
 
       <div class="nav-group" data-g="learn" data-page-node-id="2C1Q4ndWaFrqxUF2cUcBaE">
         <button type="button" class="nav-group-hd" onclick="toggleNavGroup('learn')" aria-expanded="true">
-          <span class="nav-g-ico">📸</span><span class="nav-g-lbl">摄影学习</span><span class="nav-g-cnt">2</span><span class="nav-g-arrow"></span>
+          <span class="nav-g-ico">📸</span><span class="nav-g-lbl">摄影学习</span><span class="nav-g-cnt">3</span><span class="nav-g-arrow"></span>
         </button>
         <div class="nav-group-body">
           <!-- v6.97：摄影热点用不上，入口隐藏；DOM / DB.hots / 渲染函数全部保留，避免跨端合并丢字段 -->
@@ -5776,9 +5776,14 @@ window.QRCode = {
             <span class="nav-icon" style="background:rgba(248,113,113,.12);color:var(--coral)" data-page-node-id="zGyyIPmQwvmoiSCGgZwFrY">🔥</span>
             <span data-page-node-id="dnlvfEKEGnNlyftWRWNur7">摄影热点</span>
           </div>
-          <div class="nav-item nav-sub" data-nav="course" onclick="switchTab('course')" data-page-node-id="gxobD6lGDxUX3yPrqeyadP">
+          <div class="nav-item nav-sub" data-nav="course" onclick="switchTab('course');setCourseSub('lessons')" data-page-node-id="gxobD6lGDxUX3yPrqeyadP">
             <span class="nav-icon" style="background:rgba(251,191,36,.12);color:var(--amber)" data-page-node-id="V6T4gn86XMoGCEw8G4Nrt3">📷</span>
             <span data-page-node-id="JWYFRzqG2HC9IMrOoJo3wT">摄影课程</span>
+          </div>
+          <!-- v7.18：侧栏直达「摆拍美姿」，解决入口藏在摄影课程页内子标签找不到的问题 -->
+          <div class="nav-item nav-sub" data-nav="pose" onclick="openPose716()" data-page-node-id="v718PoseNav">
+            <span class="nav-icon" style="background:rgba(244,114,182,.12);color:var(--coral)">💃</span>
+            <span>摆拍美姿</span>
           </div>
           <div class="nav-item nav-sub" data-nav="gear" onclick="switchTab('gear')" data-page-node-id="B5r7a55iwO5hkgRYl9YfII">
             <span class="nav-icon" style="background:rgba(148,163,184,.12);color:var(--muted2)" data-page-node-id="WiqH3FCTOxqXH8AvQfY4f7">🔧</span>
@@ -6083,7 +6088,7 @@ window.QRCode = {
         <!-- v7.16 摄影学习页内子标签：摄影课程 / 婚礼美姿速查（侧栏与首页卡片结构不动） -->
         <div class="course-subtabs" id="course-subtabs">
           <button class="ptab active" data-sub="lessons" onclick="setCourseSub('lessons')" type="button">📚 摄影课程</button>
-          <button class="ptab" data-sub="pose" onclick="setCourseSub('pose')" type="button">💃 婚礼美姿速查</button>
+          <button class="ptab" data-sub="pose" onclick="setCourseSub('pose')" type="button">💃 摆拍美姿</button>
         </div>
         <div id="course-sub-pose" style="display:none">
           <div class="pose-hint">按婚礼流程选环节 → 点卡片看站位与引导话术 → 点「⏱ 现场速查」大字轮换；可导入自己的姿势图、按场次记录已拍。</div>
@@ -8541,7 +8546,7 @@ function renderOverview(){
       ?`/* 日历已在右侧栏 */`
       :(c.tab?`switchTab('${c.nav}');setPlanTab('${c.tab}')`:(c.nav==='job'?'openJobTab690()':`switchTab('${c.nav}')`));
     return `<div class="ov-card" onclick="${clickAction}" style="--ov:${c.color}">
-      <div class="ov-top"><span class="ov-icon">${c.icon}</span><span class="ov-title">${c.title}</span>${c.nav==='course'?'<span class="ov-quick" onclick="event.stopPropagation();openPose716()" title="按婚礼流程速查美姿">💃 美姿速查</span>':''}</div>
+      <div class="ov-top"><span class="ov-icon">${c.icon}</span><span class="ov-title">${c.title}</span>${c.nav==='course'?'<span class="ov-quick" onclick="event.stopPropagation();openPose716()" title="按婚礼流程速查摆拍美姿">💃 摆拍美姿</span>':''}</div>
       <div class="ov-num-row"><span class="ov-num">${c.big}</span><span class="ov-pct">${c.pct}%</span></div>
       <div class="ov-sub">${c.sub}</div>
       <div class="ov-bar"><i style="width:${c.pct}%"></i></div>
@@ -10708,6 +10713,18 @@ function setCourseSub(which){
   });
   var pv=document.getElementById("course-sub-pose");
   if(pv)pv.style.display=(POSE_SUB_716==="pose")?"":"none";
+  /* v7.18：侧栏「摆拍美姿」与页内子标签高亮、页头标题同步 */
+  var pn=document.querySelector(".nav-item[data-nav='pose']"),cn=document.querySelector(".nav-item[data-nav='course']");
+  if(pn)pn.classList.toggle("active",POSE_SUB_716==="pose");
+  if(cn)cn.classList.toggle("active",POSE_SUB_716!=="pose");
+  var pt=document.getElementById("page-title"),ps=document.getElementById("page-subtitle");
+  if(POSE_SUB_716==="pose"){
+    if(pt)pt.innerHTML='💃 摆拍美姿 <span class="sparkle"></span>';
+    if(ps)ps.textContent="按婚礼流程速查摆拍姿势 · 引导话术 / 机位 / 光线";
+  }else if(TAB_TITLES.course){
+    if(pt)pt.innerHTML=TAB_TITLES.course.title+' <span class="sparkle"></span>';
+    if(ps)ps.textContent=TAB_TITLES.course.sub;
+  }
   if(POSE_SUB_716==="pose")renderPose();
 }
 function openPose716(){
