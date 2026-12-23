@@ -3363,6 +3363,28 @@ body[data-tab="job"] #job-subtabs,body[data-tab="bookings"] #job-subtabs{display
     border-radius:8px;padding:9px 14px;font-size:13px;cursor:pointer;font-weight:700}
   .pose-shoot button:hover{background:rgba(212,165,116,.25);border-color:#d4a574}
   @media(max-width:834px){.pose-dlg-grid{grid-template-columns:1fr}.pose-flow{padding-bottom:8px}.pose-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+
+  /* ==== v7.17 美姿速查优化 ==== */
+  .pose-hint{font-size:11.5px;color:var(--muted);margin-bottom:10px;padding:8px 12px;
+    background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius-xs);line-height:1.5}
+  .pose-card .pc-visual img{width:100%;height:100%;object-fit:cover;display:block}
+  .pose-dlg-img{width:100%;max-height:260px;object-fit:contain;border-radius:var(--radius-xs);
+    background:var(--bg3);border:1px solid var(--glass-border);margin-bottom:12px}
+  .pose-sess-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .pose-sess-row input{flex:1 1 220px;min-width:160px;padding:9px 11px;border-radius:var(--radius-xs);
+    border:1px solid var(--glass-border);background:var(--bg3);color:var(--ink);font-size:13px;font-family:inherit}
+  .pose-sess-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .pose-sess-tag{padding:5px 10px;border-radius:var(--r-pill);border:1px solid var(--glass-border);
+    background:var(--bg3);color:var(--ink2);font-size:11.5px;cursor:pointer}
+  .pose-sess-tag.on{background:var(--gold);color:#101622;border-color:var(--gold);font-weight:700}
+  .pose-sess-prog{height:6px;border-radius:99px;background:var(--bg3);overflow:hidden;margin:10px 0 4px}
+  .pose-sess-prog i{display:block;height:100%;background:var(--brand);transition:width .3s}
+  @media(max-width:834px){
+    .course-subtabs .ptab,.pose-tools .btn,.pose-tools .search-input,.pose-chip,.pose-mini{min-height:40px}
+    .pose-tools{display:grid;grid-template-columns:1fr 1fr}
+    .pose-tools .search-input{grid-column:1/-1}
+    .pose-tools .btn{justify-content:center;text-align:center}
+  }
 </style>
 <script>
   /* 主题初始化：渲染前读取本地偏好，避免白屏闪烁 */
@@ -6064,11 +6086,15 @@ window.QRCode = {
           <button class="ptab" data-sub="pose" onclick="setCourseSub('pose')" type="button">💃 婚礼美姿速查</button>
         </div>
         <div id="course-sub-pose" style="display:none">
+          <div class="pose-hint">按婚礼流程选环节 → 点卡片看站位与引导话术 → 点「⏱ 现场速查」大字轮换；可导入自己的姿势图、按场次记录已拍。</div>
           <div class="pose-tools">
             <input class="search-input" id="pose-search" placeholder="🔍 搜环节 / 姿势 / 编号 / 引导话术..." oninput="renderPose()" list="wb-search-hist">
             <button class="btn sm" onclick="poseShootStart()" type="button" title="按当前筛选逐张轮换，大字显示引导话术">⏱ 现场速查</button>
             <button class="btn ghost sm" onclick="poseToggleFavOnly()" id="pose-fav-btn" type="button">⭐ 收藏夹</button>
-            <a class="btn ghost sm" href="http://www.meiziai.cn/#/" target="_blank" rel="noopener" style="text-decoration:none" title="原站会员图库大图">↗ 原站图库</a>
+            <button class="btn ghost sm" onclick="poseSessionOpen()" id="pose-sess-btn" type="button" title="按新人/日期场次记录已拍清单">🎬 本场清单</button>
+            <button class="btn ghost sm" onclick="document.getElementById('pose-img-input').click()" type="button" title="导入本地姿势图，按文件名编号绑定">🖼 导入姿势图</button>
+            <input type="file" id="pose-img-input" accept="image/*" multiple style="display:none" onchange="poseImgImport(this.files);this.value=''">
+            <a class="btn ghost sm" href="http://www.meiziai.cn/#/" target="_blank" rel="noopener" style="text-decoration:none" title="原站会员图库大图（需会员）">↗ 原站图库</a>
           </div>
           <div class="pose-chips" id="pose-flow-chips"></div>
           <div class="pose-flow" id="pose-flow"></div>
@@ -6092,9 +6118,12 @@ window.QRCode = {
         <div id="modules" class="course-lesson-part" data-page-node-id="m8ykuBF2WHyGQSqv1dQpRc"></div>
       </section>
 
-      <!-- v7.16 美姿详情弹窗 / 现场速查模式 -->
+      <!-- v7.16/7.17 美姿详情弹窗 / 场次管理 / 现场速查模式 -->
       <div class="pose-modal" id="pose-modal" onclick="if(event.target===this)poseClose()">
         <div class="pose-dlg" id="pose-dlg"></div>
+      </div>
+      <div class="pose-modal" id="pose-session-modal" onclick="if(event.target===this)poseSessionClose()">
+        <div class="pose-dlg" id="pose-session-dlg"></div>
       </div>
       <div class="pose-shoot" id="pose-shoot"></div>
 
@@ -8073,6 +8102,10 @@ function morphDB(d){
   if(!d.pose||typeof d.pose!=="object")d.pose={fav:[],done:[]};
   if(!Array.isArray(d.pose.fav))d.pose.fav=[];
   if(!Array.isArray(d.pose.done))d.pose.done=[];
+  /* v7.17：按场次已拍 + 本地姿势图 */
+  if(!d.pose.sessions||typeof d.pose.sessions!=="object")d.pose.sessions={};
+  if(!d.pose.imgs||typeof d.pose.imgs!=="object")d.pose.imgs={};
+  if(typeof d.pose.curSession!=="string")d.pose.curSession="";
   if(!d._ts)d._ts=Date.now();
   return d;
 }
@@ -10580,6 +10613,51 @@ const POSE_STAGES_716=[
  ]]
 ];
 
+
+/* v7.17 内容补强：按婚礼当天时间线重排 + 重点环节补足 + 重复环节补齐 */
+(function(){
+  var order716=["订婚","领证","化妆","晨袍","秀禾","西装","父母伴娘团","父母伴郎团","接亲合影","出门上车","静物",
+    "First Look","First Look·新郎","外景摆拍","仪式摆拍","仪式抓拍","群像","敬酒服","糖水日常","海边","周岁宴"];
+  POSE_STAGES_716.sort(function(a,b){return order716.indexOf(a[0])-order716.indexOf(b[0]);});
+  var extra716={
+    "化妆":[["HZ04","头纱与头饰","室内","新娘侧对镜，手轻扶头纱或耳饰，眼神落在镜中","头纱不用整下来，轻轻提一下，我看镜子里这一下","85mm，近景，带出头饰与光影","窗光侧打，别用直闪正打，保头纱透明层次"]],
+    "接亲合影":[
+      ["JQ06","敬茶改口","婚房","新人并排或分坐两侧，双手捧茶杯敬向父母，身体微前倾","先敬爸爸再敬妈妈，慢一点，等接住茶再抬头","35mm / 50mm，侧面中景，同时带双方表情","不可逆瞬间优先，快门 ≥1/250，不做复杂补光"],
+      ["JQ07","游戏特写","婚房","新人手持道具互动，笑闹时眼神看向对方而非镜头","道具举低一点别挡脸，我看你们笑的那一秒","50mm / 85mm，近景，半圈绕找角度","复杂光下 V1 用 M 档控输出，快门 ≥1/125"],
+      ["JQ08","出门前全家福","婚房","父母坐两侧，新人站中间略前半步，伴郎伴娘错落后排","叔叔阿姨靠中间收一点，后排别挡前排脸","28-75mm，F5.6，略高机位","逐人数睁眼，高机位压掉杂乱背景"]
+    ],
+    "First Look·新郎":[
+      ["NL02","整理胸花","室内","新郎低头整理胸前胸花或袖扣，另一手自然垂放，肩线放松","慢慢别正，别抬头，我拍手和侧脸","85mm，侧面近景，带出西装质感","窗光主光，GC150 侧后补轮廓，关闪保氛围"],
+      ["NL03","独处等待侧影","走廊","新郎侧身靠墙，双手插袋或握捧花，视线看向通道尽头","别回头，看那边，站松一点，等她来","50mm，中景，留出新娘走近的空间","氛围光在背后打暖色，别把走廊整片打亮"]
+    ],
+    "仪式摆拍":[
+      ["YS06","父亲交接特写","仪式区","父亲把女儿的手放到新郎掌心，三人手部同框，表情自然","交接慢一点，我拍手和爸爸的表情","70-200mm，近景，通道侧位","不可逆瞬间，快门 ≥1/250，不抢位不上舞台"],
+      ["YS07","誓言表情","舞台","新人面对而立，念誓词时眼神落在对方眼睛，手轻牵","读慢一点，不用看我，看对方就好","70-200mm，中近景，侧面带舞台光","舞台光偏色优先保人脸，不临时改复杂灯"],
+      ["YS08","退场牵手","仪式区","新人牵手并肩退场，回头面向宾客微笑，伴郎伴娘随后","退场别急，回头给大家笑一下，我连拍","35mm / 50mm，通道侧位中景","宾客多且背景乱时举高相机俯拍避人群"]
+    ],
+    "群像":[
+      ["QX05","敬茶后全家福","宴会厅","双方父母坐前排，新人站中间，祖辈安排在后排正中","前排坐稳，后排再抬高一点，所有人看这里","28-75mm，F8，略高机位","按名单核对重要亲友，拍完数一遍有没有闭眼"],
+      ["QX06","亲友分批合影","宴会厅","按同学 / 同事 / 亲友分批，每批 6-10 人，新人居中","这一组看镜头，三二一，别眨眼","28-75mm，F5.6，平视或略高","分批拍避免队列过宽；主光侧前、辅光弱一档"]
+    ],
+    "敬酒服":[
+      ["JJ06","碰杯特写","宴会厅","新人与长辈杯沿轻碰，手部与双方表情同框","慢慢碰，别急着收手，我抓手和笑","50mm / 85mm，近景，侧面","酒杯高光别过曝，收一点高光保玻璃边缘"],
+      ["JJ07","与闺蜜合影","宴会厅","新娘与闺蜜并肩靠肩，手持酒杯或捧花，身体微侧","往中间靠一点，杯子放低些，看镜头","35mm / 50mm，中景","宴会厅暖顶灯下中间调轻校，不整体降饱和"],
+      ["JJ08","送客挥手","门口","新人并肩站门口向宾客挥手道别，身体微侧，笑容自然","挥手慢一点，别停，我抓这一下","28-75mm，中景，带出门头光线","收尾阶段体力下降，按清单逐项勾防漏拍"]
+    ],
+    "糖水日常":[
+      ["TS03","收工甜汤围桌","室内","新人捧碗与伴郎伴娘围桌，笑闹自然，桌上保留热气与汤勺","别看镜头，先喝一口，我看你们笑","35mm，中景，桌面平视或略高","暖顶灯下中间调轻校，保汤面热气与肤色"]
+    ],
+    "海边":[
+      ["HB03","海风背影牵手","海边","新人并肩背对镜头走向海面，手牵手，裙摆与头纱被风吹起","慢慢往前走，别回头，我抓风起来的那一秒","50mm / 70-200mm，中远景，低机位带地平线","逆光压 1-1.5 档保轮廓，V1 轻补正面，别把海面打白"]
+    ],
+    "周岁宴":[
+      ["ZS03","祖孙三代同框","宴会厅","祖辈抱宝宝坐中间，父母分立两侧，手轻扶宝宝肩背","宝宝看这里，爸爸妈妈靠紧一点，三二一","35mm / 50mm，F5.6，平视略低机位","顶灯偏黄先校白平衡，主光侧前柔打，忌直闪吓到宝宝"]
+    ]
+  };
+  POSE_STAGES_716.forEach(function(st){
+    (extra716[st[0]]||[]).forEach(function(p){st[7].push(p);});
+  });
+})();
 let POSE_SUB_716="lessons";
 let POSE_STATE_716={flow:"all",stage:"",scene:"",favOnly:false,q:""};
 let POSE_VIEW_716=[];
@@ -10590,8 +10668,23 @@ function poseStore716(){
     if(!DB.pose||typeof DB.pose!=="object")DB.pose={fav:[],done:[]};
     if(!Array.isArray(DB.pose.fav))DB.pose.fav=[];
     if(!Array.isArray(DB.pose.done))DB.pose.done=[];
+    if(!DB.pose.sessions||typeof DB.pose.sessions!=="object")DB.pose.sessions={};
+    if(!DB.pose.imgs||typeof DB.pose.imgs!=="object")DB.pose.imgs={};
+    if(typeof DB.pose.curSession!=="string")DB.pose.curSession="";
     return DB.pose;
-  }catch(e){return {fav:[],done:[]};}
+  }catch(e){return {fav:[],done:[],sessions:{},imgs:{},curSession:""};}
+}
+function poseCurDone716(st){
+  var key=st.curSession||"";
+  return (key && st.sessions[key] && Array.isArray(st.sessions[key].done)) ? st.sessions[key].done : st.done;
+}
+function poseSyncDone716(st){
+  var all={};
+  st.done.forEach(function(c){all[c]=1;});
+  Object.keys(st.sessions||{}).forEach(function(k){
+    ((st.sessions[k]||{}).done||[]).forEach(function(c){all[c]=1;});
+  });
+  st.done=Object.keys(all);
 }
 function poseEsc716(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function poseAll716(){
@@ -10624,14 +10717,19 @@ function openPose716(){
 }
 function poseToggleFavOnly(){
   POSE_STATE_716.favOnly=!POSE_STATE_716.favOnly;
+  POSE_STATE_716.flow=POSE_STATE_716.favOnly?"fav":"all";
   var b=document.getElementById("pose-fav-btn");
   if(b)b.classList.toggle("on",POSE_STATE_716.favOnly);
   renderPose();
 }
 function poseFlowPick(k){
   POSE_STATE_716.flow=k;
+  /* v7.17：流程 chip「我的收藏」与工具条「收藏夹」按钮同一语义、状态同步 */
+  POSE_STATE_716.favOnly=(k==="fav");
   POSE_STATE_716.stage="";
   POSE_STATE_716.scene="";
+  var fb=document.getElementById("pose-fav-btn");
+  if(fb)fb.classList.toggle("on",POSE_STATE_716.favOnly);
   renderPose();
 }
 function poseStagePick(name){
@@ -10679,23 +10777,27 @@ function renderPose(){
       '<span class="ps-ic">'+x[4]+'</span><span class="ps-nm">'+poseEsc716(x[0])+'</span>'+
       '<span class="ps-meta">'+x[7].length+' 姿势</span></button>';
   }).join("");
-  var activeStage=POSE_STAGES_716.filter(function(x){return x[0]===(state.stage||(flowStages[0]&&flowStages[0][0]));})[0];
+  var activeStage=POSE_STAGES_716.filter(function(x){return x[0]===state.stage;})[0];
   var scenes=document.getElementById("pose-scenes");
   if(scenes){
     var sl=activeStage?activeStage[6]:[];
     scenes.innerHTML='<span>场景：</span><button class="pose-chip'+(state.scene===''?' on':'')+'" onclick="poseScenePick(\'\')" type="button">全部</button>'+
       sl.map(function(sc){return '<button class="pose-chip'+(state.scene===sc?' on':'')+'" onclick="poseScenePick(\''+poseEsc716(sc)+'\')" type="button">'+poseEsc716(sc)+'</button>';}).join("")+
+      (activeStage?'':'<span style="margin-left:6px;opacity:.75">（点上方环节后可选细分场景）</span>')+
       '<span style="margin-left:auto">共 '+POSE_STAGES_716.length+' 环节 · '+poseAll716().length+' 条姿势要点'+
+      (st.curSession?' · 本场 '+poseCurDone716(st).length+' 已拍':'')+
       '<a href="'+poseLink716(activeStage?activeStage[3]:1)+'" target="_blank" rel="noopener" style="margin-left:8px;color:var(--gold)">↗ 看原站图库</a></span>';
   }
   var list=poseFiltered716();POSE_VIEW_716=list;
   var grid=document.getElementById("pose-grid");
   if(!grid)return;
   if(!list.length){grid.innerHTML='<div class="pose-empty">没有匹配的姿势。换个环节、场景或关键词试试；或点「全流程」查看全部。</div>';return;}
+  var curDone=poseCurDone716(st), imgs=st.imgs||{};
   grid.innerHTML=list.map(function(p){
-    var isFav=st.fav.indexOf(p.code)>=0, isDone=st.done.indexOf(p.code)>=0;
+    var isFav=st.fav.indexOf(p.code)>=0, isDone=curDone.indexOf(p.code)>=0;
+    var img=imgs[p.code];
     return '<div class="pose-card" style="--pc:'+p.info.color+'" onclick="poseOpen(\''+p.code+'\')">'+
-      '<div class="pc-visual"><span class="pc-ico">'+p.info.icon+'</span><span class="pc-code">'+poseEsc716(p.code)+'</span>'+
+      '<div class="pc-visual">'+(img?'<img src="'+img+'" alt="'+poseEsc716(p.name)+'">':'<span class="pc-ico">'+p.info.icon+'</span><span class="pc-code">'+poseEsc716(p.code)+'</span>')+
       '<span class="pc-badge">'+poseEsc716(p.scene)+'</span></div>'+
       '<div class="pc-body"><div class="pc-name">'+poseEsc716(p.name)+'</div>'+
       '<div class="pc-pose">'+poseEsc716(p.pose)+'</div>'+
@@ -10714,12 +10816,126 @@ function poseFav(code){
   toast(i>=0?"已取消收藏":"已收藏 💃","ok");
 }
 function poseDone(code){
-  var st=poseStore716(),i=st.done.indexOf(code);
-  if(i>=0)st.done.splice(i,1);else st.done.push(code);
+  var st=poseStore716(),key=st.curSession||"",arr=poseCurDone716(st);
+  var i=arr.indexOf(code);
+  if(i>=0)arr.splice(i,1);else arr.push(code);
+  if(key){ if(!st.sessions[key])st.sessions[key]={done:[]}; st.sessions[key].done=arr; }
+  else st.done=arr;
+  poseSyncDone716(st);
   save();renderPose();
   var m=document.getElementById("pose-modal");
   if(m&&m.classList.contains("on"))poseOpen(code);
-  toast(i>=0?"已取消已拍标记":"已标记为已拍 ✓","ok");
+  toast((i>=0?"已取消已拍标记":"已标记为已拍 ✓")+(key?"（"+key+"）":""),"ok");
+}
+
+/* ==== v7.17 按场次管理已拍 + 本地姿势图导入 ==== */
+function poseSessionOpen(){
+  var st=poseStore716(),key=st.curSession||"",done=poseCurDone716(st),all=poseAll716();
+  var sessKeys=Object.keys(st.sessions||{}).sort();
+  var dlg=document.getElementById("pose-session-dlg");
+  var doneNames=done.map(function(c){var p=poseFind716(c);return p?(p.code+" "+p.name):c;});
+  var pct=all.length?Math.round(done.length/all.length*100):0;
+  dlg.innerHTML='<div class="pose-dlg-hd"><div><h3>🎬 本场美姿清单</h3>'+
+    '<div class="pd-sub">按新人/日期场次隔离「已拍」，换场不串单；收藏夹与本地姿势图跨场共用</div></div>'+
+    '<button class="btn ghost sm" onclick="poseSessionClose()" type="button">✕ 关闭</button></div>'+
+    '<div class="pose-sess-row"><input id="pose-sess-name" placeholder="例如：20261225_张王婚礼" value="'+poseEsc716(key)+'">'+
+    '<button class="btn sm" onclick="poseSessionCreate()" type="button">切换 / 新建场次</button>'+
+    (key?'<button class="btn ghost sm" onclick="poseSessionClear()" type="button">清空本场已拍</button>':'')+
+    '</div>'+
+    (sessKeys.length?'<div class="pose-sess-list">'+sessKeys.map(function(k){
+      var n=((st.sessions[k]||{}).done||[]).length;
+      return '<button class="pose-sess-tag'+(k===key?' on':'')+'" onclick="poseSessionSwitch(\''+poseEsc716(k)+'\')" type="button">'+poseEsc716(k)+' · '+n+'</button>';
+    }).join("")+'</div>':'<div class="pose-hint">尚未建立场次；当前「已拍」记在全局累计中。输入场次名即可开始本场记录。</div>')+
+    '<div class="pose-sess-prog"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="pd-sub">本场已拍 '+done.length+' / '+all.length+' 条 · '+pct+'%'+(key?'（'+poseEsc716(key)+'）':'（全局累计）')+'</div>'+
+    (doneNames.length?'<div class="pose-blk" style="margin-top:10px"><div class="pb-t">已拍姿势</div><div class="pb-v">'+doneNames.map(poseEsc716).join("　｜　")+'</div></div>':'')+
+    '<div class="pose-dlg-ft">'+
+    '<button class="btn sm" onclick="poseSessionCopy()" type="button">📋 复制本场已拍清单</button>'+
+    '<button class="btn ghost sm" onclick="poseSessionClose()" type="button">完成</button></div>';
+  var m=document.getElementById("pose-session-modal");if(m)m.classList.add("on");
+}
+function poseSessionClose(){var m=document.getElementById("pose-session-modal");if(m)m.classList.remove("on");}
+function poseSessionCreate(nameArg){
+  var el=document.getElementById("pose-sess-name");
+  var inputName=el?String(el.value||"").trim().replace(/[\/:*?"<>|]/g,"_"):"";
+  var name=(nameArg!=null?String(nameArg):inputName).trim().replace(/[\/:*?"<>|]/g,"_");
+  if(!name){toast("请填场次名，例如 20261225_张王婚礼","warn");return;}
+  var st=poseStore716();
+  if(!st.sessions[name])st.sessions[name]={done:[]};
+  st.curSession=name;
+  if(el)el.value=name;
+  save();renderPose();poseSessionOpen();
+  toast("已切换场次："+name,"ok");
+}
+function poseSessionSwitch(name){
+  var st=poseStore716();
+  if(!st.sessions[name])st.sessions[name]={done:[]};
+  st.curSession=name;save();renderPose();poseSessionOpen();
+  toast("已切换场次："+name,"ok");
+}
+function poseSessionClear(){
+  var st=poseStore716(),key=st.curSession||"";
+  if(!key)return;
+  var arr=poseCurDone716(st),n=arr.length;
+  arr.length=0;st.sessions[key]={done:[]};
+  poseSyncDone716(st);save();renderPose();poseSessionOpen();
+  toast("已清空「"+key+"」本场 "+n+" 条已拍标记（累计记录保留）","ok");
+}
+function poseSessionCopy(){
+  var st=poseStore716(),key=st.curSession||"",done=poseCurDone716(st);
+  var lines=[(key||"全局")+" · 婚礼美姿已拍清单（"+done.length+" 条）"];
+  done.forEach(function(c){var p=poseFind716(c);if(p)lines.push(p.code+" "+p.name+"｜"+p.cue);});
+  var text=lines.join("\n");
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text);toast("已复制本场清单 ✓","ok");return;}
+  }catch(e){}
+  var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");toast("已复制本场清单 ✓","ok");}catch(e){toast("复制失败，请手动选中","warn");}
+  try{ta.remove();}catch(e){}
+}
+
+/* 本地姿势图：压缩到长边 ≤600px、JPEG 0.72，总容量 ≤1.5MB 防撑爆 localStorage */
+const POSE_IMG_MAX_716=1500000;
+function poseImgSize716(imgs){return Object.keys(imgs||{}).reduce(function(n,k){return n+String(imgs[k]||"").length;},0);}
+function poseImgImport(files){
+  var st=poseStore716(),list=Array.prototype.slice.call(files||[]);
+  if(!list.length)return;
+  var curStage=POSE_STATE_716.stage||"";
+  var stageObj=POSE_STAGES_716.filter(function(x){return x[0]===curStage;})[0];
+  var done=0,skipped=0;
+  list.forEach(function(f){
+    if(!/^image\//.test(f.type||"")){skipped++;return;}
+    var rd=new FileReader();
+    rd.onload=function(ev){
+      var im=new Image();
+      im.onload=function(){
+        try{
+          var scale=Math.min(1,600/Math.max(im.width,im.height));
+          var c=document.createElement("canvas");
+          c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));
+          c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+          var data=c.toDataURL("image/jpeg",0.72);
+          var code=String(f.name||"").toUpperCase().match(/[A-Z]{2}\d{2}/);
+          var target=code?code[0]:(stageObj&&stageObj[7][0]?stageObj[7][0][0]:"");
+          if(!target||!poseFind716(target)){skipped++;return;}
+          if(poseImgSize716(st.imgs)+data.length>POSE_IMG_MAX_716){skipped++;return;}
+          st.imgs[target]=data;done++;
+          save();renderPose();
+          if(done+skipped===list.length)toast("已导入 "+done+" 张姿势图（按文件名编号绑定）"+(skipped?"，跳过 "+skipped+" 张（容量或非图片）":""),done?"ok":"warn");
+        }catch(e){skipped++;}
+      };
+      im.onerror=function(){skipped++;};
+      im.src=ev.target.result;
+    };
+    rd.onerror=function(){skipped++;};
+    rd.readAsDataURL(f);
+  });
+}
+function poseImgRemove(code){
+  var st=poseStore716();
+  if(!st.imgs[code])return;
+  delete st.imgs[code];save();renderPose();poseOpen(code);
+  toast("已移除 "+code+" 的本地姿势图","ok");
 }
 function poseCopyCue(code){
   var p=poseFind716(code);if(!p)return;
@@ -10733,13 +10949,14 @@ function poseCopyCue(code){
 }
 function poseOpen(code){
   var p=poseFind716(code);if(!p)return;
-  var st=poseStore716(),isFav=st.fav.indexOf(code)>=0,isDone=st.done.indexOf(code)>=0;
+  var st=poseStore716(),isFav=st.fav.indexOf(code)>=0,isDone=poseCurDone716(st).indexOf(code)>=0,img=(st.imgs||{})[code];
   var idx=-1;for(var i=0;i<POSE_VIEW_716.length;i++){if(POSE_VIEW_716[i].code===code){idx=i;break;}}
   var prev=idx>0?POSE_VIEW_716[idx-1].code:"",next=idx>=0&&idx<POSE_VIEW_716.length-1?POSE_VIEW_716[idx+1].code:"";
   var dlg=document.getElementById("pose-dlg");
   dlg.innerHTML='<div class="pose-dlg-hd"><div><h3>'+poseEsc716(p.code)+' · '+poseEsc716(p.name)+'</h3>'+
     '<div class="pd-sub">'+poseEsc716(p.info.cat)+' / '+poseEsc716(p.stage)+' / '+poseEsc716(p.scene)+' · 机位 '+poseEsc716(p.lens)+'</div></div>'+
     '<button class="btn ghost sm" onclick="poseClose()" type="button">✕ 关闭</button></div>'+
+    (img?'<img class="pose-dlg-img" src="'+img+'" alt="'+poseEsc716(p.name)+'">':'')+
     '<div class="pose-dlg-grid">'+
     '<div class="pose-blk"><div class="pb-t">站位与手势</div><div class="pb-v">'+poseEsc716(p.pose)+'</div></div>'+
     '<div class="pose-blk pose-cue"><div class="pb-t">现场引导话术（可直接念）</div><div class="pb-v">'+poseEsc716(p.cue)+'</div></div>'+
@@ -10749,6 +10966,7 @@ function poseOpen(code){
     '<button class="btn sm" onclick="poseFav(\''+code+'\')" type="button">'+(isFav?'★ 已收藏':'☆ 收藏')+'</button>'+
     '<button class="btn sm" onclick="poseDone(\''+code+'\')" type="button">'+(isDone?'✓ 已拍':'○ 标记已拍')+'</button>'+
     '<button class="btn ghost sm" onclick="poseCopyCue(\''+code+'\')" type="button">📋 复制引导话术</button>'+
+    (img?'<button class="btn ghost sm" onclick="poseImgRemove(\''+code+'\')" type="button">🗑 移除本地图</button>':'')+
     (prev?'<button class="btn ghost sm" onclick="poseOpen(\''+prev+'\')" type="button">◀ 上一张</button>':'')+
     (next?'<button class="btn ghost sm" onclick="poseOpen(\''+next+'\')" type="button">下一张 ▶</button>':'')+
     '<a class="btn ghost sm" href="'+poseLink716(p.info.sid)+'" target="_blank" rel="noopener" style="text-decoration:none;margin-left:auto">↗ 原站看该环节大图</a>'+
@@ -10776,6 +10994,7 @@ function poseShootRender(){
     '<button onclick="poseShootSec(5)" type="button">5 秒</button>'+
     '<button onclick="poseShootSec(10)" type="button">10 秒</button>'+
     '<button onclick="poseShootSec(15)" type="button">15 秒</button>'+
+    '<button onclick="poseSessionOpen()" type="button">🎬 本场清单</button>'+
     '<button onclick="poseShootStop()" type="button">✕ 退出</button>'+
     '</div>';
 }
@@ -10805,7 +11024,13 @@ function poseShootStop(silent){
   if(POSE_SHOOT_716.timer)clearInterval(POSE_SHOOT_716.timer);
   POSE_SHOOT_716.timer=null;
   var el=document.getElementById("pose-shoot");if(el)el.classList.remove("on");
-  if(!silent)poseClose();
+  if(!silent){
+    poseClose();
+    try{
+      var st=poseStore716(),done=poseCurDone716(st);
+      toast((st.curSession?st.curSession+" · ":"")+"本场已拍 "+done.length+" 条，点「🎬 本场清单」查看或复制", "ok");
+    }catch(e){}
+  }
 }
 function renderCourse(){
   /* 总进度 */
@@ -16918,6 +17143,34 @@ function threeWayMerge672(base, local, cloud) {
     if (Array.isArray(local[k]) && !MERGE_KEYS_672[k]) out[k] = JSON.parse(JSON.stringify(local[k]));
   });
   out._ts = Math.max(Number(local._ts) || 0, Number(cloud._ts) || 0);
+  /* v7.17：美姿收藏/已拍/场次/本地图按并集合并，避免多端互相覆盖（主文件与引擎同源） */
+  try {
+    var pl717 = local && local.pose && typeof local.pose === 'object' ? local.pose : null;
+    var pc717 = cloud && cloud.pose && typeof cloud.pose === 'object' ? cloud.pose : null;
+    if (pl717 || pc717) {
+      var po717 = {};
+      ['fav', 'done'].forEach(function (k717) {
+        var set717 = {};
+        [pl717, pc717].forEach(function (src717) {
+          if (src717 && Array.isArray(src717[k717])) src717[k717].forEach(function (x717) { if (x717 != null) set717[String(x717)] = 1; });
+        });
+        po717[k717] = Object.keys(set717);
+      });
+      po717.imgs = Object.assign({}, (pc717 && pc717.imgs) || {}, (pl717 && pl717.imgs) || {});
+      po717.sessions = Object.assign({}, (pc717 && pc717.sessions) || {}, (pl717 && pl717.sessions) || {});
+      Object.keys(po717.sessions).forEach(function (sk717) {
+        var la = (pl717 && pl717.sessions && pl717.sessions[sk717] && pl717.sessions[sk717].done) || [];
+        var ca = (pc717 && pc717.sessions && pc717.sessions[sk717] && pc717.sessions[sk717].done) || [];
+        var ss = {}; la.concat(ca).forEach(function (x717) { if (x717 != null) ss[String(x717)] = 1; });
+        po717.sessions[sk717] = { done: Object.keys(ss) };
+      });
+      po717.curSession = (pl717 && pl717.curSession) || (pc717 && pc717.curSession) || '';
+      out.pose = po717;
+      for (var ci717 = conflicts.length - 1; ci717 >= 0; ci717--) {
+        if (conflicts[ci717] && conflicts[ci717].path === 'pose') conflicts.splice(ci717, 1);
+      }
+    }
+  } catch (e717) {}
   /* v6.84：应用预约删除墓碑——墓碑记录的 id 从合并结果移除，实现真删除跨端同步；
      同时去掉这些单子因 cloud_missing_keep_local 产生的提示冲突（避免虚高）。 */
   try {
