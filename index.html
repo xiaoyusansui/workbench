@@ -7002,6 +7002,7 @@ window.QRCode = {
           <input type="file" id="pi-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="handlePlanImportFile(this)"/>
           <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <span onclick="downloadPlanTemplate()" id="v651TemplateBtn" title="下载标准 Excel 模板，按表头填写后选文件导入" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--gold);font-size:12.5px;font-weight:700;border:1px dashed var(--gold);border-radius:var(--r-xs);padding:6px 10px">📄 下载导入模板</span>
+            <span onclick="fixImport720Cleanup()" id="v720FixBtn" title="清理此前导入但日期/板块/对接错位的事项（仅命中未排期 + 未启动 + 对接为外部词的行，删前自动留回滚快照）" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--amber);font-size:12.5px;font-weight:700;border:1px dashed var(--amber);border-radius:var(--r-xs);padding:6px 10px">🧹 清理上次错位导入</span>
             <span style="font-size:12px;color:var(--muted2)">不知道怎么填？下载模板，照着表头填</span>
           </div>
           <div style="margin-top:12px;font-size:12px;color:var(--muted2)">
@@ -9571,6 +9572,42 @@ async function piReadXlsx(file){
     }
     throw new Error('不支持的压缩方式:'+e.method);
   }
+  /* v7.20：读 styles.xml 识别日期格式单元格，把 Excel 日期序列号转为 YYYY-MM-DD。
+     Excel 内部日期是 1900 日期系统的天数（含 1900 闰年 bug），epoch=1899-12-30；
+     格式 m"月"d"日" / yyyy-mm-dd / 内置 14~22、45~47 都算日期。 */
+  let dateFmtMap={};
+  if(entries['xl/styles.xml']){
+    const stx=new DOMParser().parseFromString(await unzip('xl/styles.xml'),'application/xml');
+    const custom={};
+    const nf=stx.getElementsByTagName('numFmt');
+    for(let i=0;i<nf.length;i++){
+      const id=nf[i].getAttribute('numFmtId'),code=nf[i].getAttribute('formatCode')||'';
+      if(id!=null)custom[id]=code;
+    }
+    function isDateCode(code){
+      const clean=String(code||'').replace(/"[^"]*"|\\.|\[[^\]]*\]/g,'');
+      return /[ymdh]/i.test(clean);
+    }
+    const xfs=stx.getElementsByTagName('xf');
+    for(let i=0;i<xfs.length;i++){
+      const id=xfs[i].getAttribute('numFmtId');
+      if(id==null)continue;
+      const n=Number(id);
+      if((n>=14&&n<=22)||(n>=45&&n<=47)||isDateCode(custom[id]||''))dateFmtMap[i]=true;
+    }
+  }
+  let date1904=false;
+  if(entries['xl/workbook.xml']){
+    const wbx=new DOMParser().parseFromString(await unzip('xl/workbook.xml'),'application/xml');
+    const pr=wbx.getElementsByTagName('workbookPr')[0];
+    date1904=!!(pr&&/1|true/i.test(pr.getAttribute('date1904')||''));
+  }
+  function piSerialDate(num){
+    if(!isFinite(num)||num<1||num>100000)return '';
+    const base=date1904?Date.UTC(1904,0,1):Date.UTC(1899,11,30);
+    const d=new Date(base+Math.round(num)*86400000);
+    return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+  }
   let shared=[];
   if(entries['xl/sharedStrings.xml']){
     const sx=new DOMParser().parseFromString(await unzip('xl/sharedStrings.xml'),'application/xml');
@@ -9592,6 +9629,8 @@ async function piReadXlsx(file){
       const type=cell.getAttribute('t');let val='';
       if(type==='inlineStr')val=Array.from(cell.getElementsByTagName('t')).map(function(t){return t.textContent;}).join('');
       else{const vEl=cell.getElementsByTagName('v')[0],raw=vEl?vEl.textContent:'';val=(type==='s')?(shared[parseInt(raw,10)]||''):raw;}
+      /* v7.20：日期格式单元格的序列号直接落为 YYYY-MM-DD 文本，供 piNormDate 识别 */
+      if(!type&&dateFmtMap[Number(cell.getAttribute('s'))]&&/^\d+(\.\d+)?$/.test(val))val=piSerialDate(Number(val))||val;
       while(cells.length<ci)cells.push('');cells[ci]=val;
     }
     rows.push(cells);
@@ -9686,7 +9725,8 @@ async function handlePlanImportFile(input){
     if(!grid.length)throw new Error('文件是空的');
     // 复用粘贴解析：把 grid 拼成 TSV 塞进 textarea
     const ta=document.getElementById('pi-raw');
-    if(ta)ta.value=grid.map(function(r){return r.join('\t');}).join('\n');
+    /* v7.20：单元格内换行（Excel 软回车）先压成空格，避免拼 TSV 后被拆成多行 */
+    if(ta)ta.value=grid.map(function(r){return r.map(function(x){return String(x==null?'':x).replace(/[\r\n]+/g,' ');}).join('\t');}).join('\n');
     parsePlanImport();
     if(hint)hint.textContent='已识别 '+f.name+' → 共 '+PI_ROWS.length+' 条，请确认下方预览';
     if(pv&&PI_ROWS.length)pv.scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -9724,6 +9764,37 @@ function piSplitLine(line){
   if(line.indexOf("\t")>=0)return line.split("\t");
   if(line.indexOf(",")>=0)return line.split(",");
   return [line];
+}
+/* v7.20：把 Excel 自定义板块映射到工作台合法板块（原板块名仍进备注，不丢信息） */
+function piMapBankuai720(raw,fallback){
+  const s=String(raw||'').replace(/[\r\n]+/g,'').trim();
+  if(!s)return fallback;
+  if(BANKUAI_PLAN.indexOf(s)>=0)return s;
+  if(/包装|美陈|春联|展板|标识/.test(s))return '包装物料';
+  if(/胖东来|礼品|采购|询价|比价|铺货|货品|购物袋|耗材|奖品|代金券/.test(s))return '采购综合';
+  if(/线上集客|智问|投流|小红书|抖音|视频|推广|媒介/.test(s))return '推广传播';
+  if(/活动|直播|集福|抽奖|市集|交付|卷毛线|皮影|福羊|元宵/.test(s))return '活动执行';
+  if(/设计|制作|奖杯|证书|安装|工程/.test(s))return '工程协同';
+  return fallback;
+}
+/* v7.20：把外部对接词映射到工作台「组 - 子类」级联；已是合法值则原样保留 */
+function piMapDuiJie720(raw){
+  const s=String(raw||'').trim();
+  if(!s)return '';
+  const parts=s.split(/\s*-\s*/);
+  if(parts.length===2&&DEPT_TREE[parts[0]]&&DEPT_TREE[parts[0]].indexOf(parts[1])>=0)return s;
+  if(/公司采购\/制作公司|公司采购|市场比价|三家询价|采购/.test(s))return '采购 - 采购部';
+  if(/线上直采|渠道直采|供应商|直采/.test(s))return '采购 - 供应商';
+  if(/制作公司|内部制作|制作|印刷|安装/.test(s))return '制作 - 制作主管';
+  if(/活动租赁|场地|媒体/.test(s))return '活动 - 场地';
+  if(/凡科|媒介|推广/.test(s))return '推广 - 媒介';
+  return s;
+}
+/* v7.20：无样式表的纯数字日期列兜底（Excel 1900 序列号 30000~60000 ≈ 1982~2064） */
+function piSerialDate720(num){
+  if(!isFinite(num)||num<30000||num>60000)return '';
+  const d=new Date(Date.UTC(1899,11,30)+Math.round(num)*86400000);
+  return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
 }
 function piNormDate(v){
   const s=String(v||"").trim();if(!s)return "";
@@ -9806,6 +9877,7 @@ function parsePlanImport(){
     if(s&&_allS.indexOf(s)<0)s="";
     // 日期：优先专门的日期列；否则扫描全行所有单元格，抓第一个可识别日期
     let dt=piNormDate(h.dt!=null?c[h.dt]:"");
+    if(!dt&&h.dt!=null&&/^\d{5}$/.test(String(c[h.dt]==null?'':c[h.dt]).trim()))dt=piSerialDate720(Number(String(c[h.dt]).trim()));
     /* v7.05：无专门日期列时只扫「短的非业务列」。此前盲扫整行会把备注里的
        「12月26—1月3日」「2027年1月30日-2月19日」当成本行预计完成，
        且 X月Y日 分支按当前年补年，制造出 2026-01-03 这类虚假逾期。 */
@@ -9820,15 +9892,17 @@ function parsePlanImport(){
     let m=h.m!=null?String(c[h.m]||"").trim():"";
     const detail=others.concat(m?[m]:[]).filter(function(x,i,a){return a.indexOf(x)===i;}).join(" | ");
     // 板块：只有工作台合法板块才保留，Excel 自带的「类别」等自定义分类并入备注，板块统一回落
-    let finalB=DEFAULT_B;
-    if(b&&BANKUAI_PLAN.indexOf(b)>=0)finalB=b;
-    else if(b) /* 自定义类别已进 detail 备注 */ {}
+    /* v7.20：自定义板块按关键词归一到工作台合法板块，原板块名（压平换行）补进 detail 备注，不丢信息 */
+    let finalB=piMapBankuai720(b,DEFAULT_B);
+    const origB=b?String(b).replace(/[\r\n]+/g,'').trim():'';
+    const detail2=(origB&&BANKUAI_PLAN.indexOf(origB)<0&&detail.indexOf(origB)<0)
+      ?(detail?origB+' | '+detail:origB):detail;
     /* v7.05：★/⭐ 或专门重点列 → 星标，避免关键节点导入后变成普通行 */
     let keyVal=0;
     /* v7.05：专门列只认明确星标值，避免「11月19日下午安装」这类节点描述被误标重点 */
     if(h.key!=null){const kv=String(c[h.key]||"").trim();if(/[★⭐]/.test(kv)||/^(1|是|true|yes|重点|重要)$/i.test(kv))keyVal=1;}
     if(!keyVal&&(/[★⭐]/.test(t)||/[★⭐]/.test(detail)))keyVal=1;
-    PI_ROWS.push({b:finalB,t:t,s:s||"未启动",d:h.d!=null?String(c[h.d]||""):"",dt:dt,m:detail,key:keyVal});
+    PI_ROWS.push({b:finalB,t:t,s:s||"未启动",d:h.d!=null?piMapDuiJie720(c[h.d]):"",dt:dt,m:detail2,key:keyVal});
   }
   const dup={};PI_ROWS.forEach(function(r){dup[r.t]=(dup[r.t]||0)+1;});
   pv.innerHTML='<div style="font-size:13px;color:var(--muted2);margin-bottom:8px">解析出 <b style="color:var(--brand)">'+PI_ROWS.length+'</b> 条事项（同名 '+(Object.keys(dup).filter(function(k){return dup[k]>1;}).length)+' 组，导入时自动跳过重复）</div>'+
@@ -9852,9 +9926,34 @@ function doPlanImport(){
     DB.rows.push({b:r.b,t:r.t,s:r.s,d:r.d||"",dt:r.dt||"",m:r.m||"",key:r.key?1:0});
     add++;
   });
+  /* v7.20：若上次停留在「⭐重点 / ⚠逾期」快捷视图，导入后自动切回「全部」，
+     否则新导入的普通事项会被筛选隐藏，看起来像「导入没生效」。 */
+  if(quickView!=="all"){
+    quickView="all";
+    document.querySelectorAll(".qview button").forEach(function(b){b.classList.toggle("active",b.dataset.v==="all");});
+    document.querySelectorAll(".ps-card").forEach(function(c){c.classList.remove("active");});
+  }
   save();renderAll();updateStorageBar();
   closePlanImport();
   toast("已导入 "+add+" 条事项"+(skip?"，跳过 "+skip+" 条重复":"")+" ✓","ok");
+}
+/* v7.20：一键清理早期导入器留下的错位行（日期全空 + 未启动 + 对接为外部词）。
+   只命中这一组严格特征，不碰正常排期或已选工作台级联的事项；删前留快照并二次确认。 */
+function fixImport720Cleanup(){
+  const RAW_D720={"制作公司":1,"公司采购":1,"线上直采":1,"活动租赁":1,"渠道直采":1,"市场比价":1,"内部制作":1,"公司采购/制作公司":1,"凡科":1,"三家询价":1};
+  const idx=[];
+  DB.rows.forEach(function(r,i){
+    if(!parseYmd(r.dt)&&r.s==="未启动"&&RAW_D720[String(r.d||"").trim()])idx.push(i);
+  });
+  if(!idx.length){toast("没有检测到错位导入的事项，无需清理","ok");return;}
+  wbConfirm("检测到 "+idx.length+" 条此前错位导入的事项（未排期 + 未启动 + 对接为「制作公司 / 公司采购」等外部词）。将先自动留存回滚快照，再删除这 "+idx.length+" 条，随后请重新选择原 Excel 导入。确定清理？",function(){
+    try{const snap=localStorage.getItem(KEY);if(snap)localStorage.setItem(KEY+"_rollback_"+Date.now(),snap);}catch(e){}
+    idx.slice().reverse().forEach(function(i){DB.rows.splice(i,1);});
+    save();renderAll();updateStorageBar();
+    PI_ROWS=[];const pv=document.getElementById("pi-preview");if(pv)pv.innerHTML="";
+    const btn=document.getElementById("pi-do");if(btn)btn.disabled=true;
+    toast("已清理 "+idx.length+" 条错位导入事项，请重新选择原 Excel 导入 ✓","ok");
+  });
 }
 function escHtml(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 
