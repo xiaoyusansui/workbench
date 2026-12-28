@@ -2935,6 +2935,13 @@ html[data-theme="light"] .theme-toggle{background:rgba(15,23,42,.05)}
   /* ====== 日历：预约/策划标记 + 移动端表单优化（v6.36）====== */
   .cd-dot.dot-booking{background:var(--blue)}
   .cd-dot.dot-shoot{background:var(--gold)}
+  /* 首页 · 策划事项联动（v7.21） */
+  .hpl721{margin-top:10px;padding-top:10px;border-top:1px dashed var(--glass-border)}
+  .hpl721-h{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:6px;cursor:pointer}
+  .hpl721-i{display:flex;gap:6px;align-items:baseline;padding:4px 0;font-size:11.5px;color:var(--ink2);line-height:1.35;cursor:pointer}
+  .hpl721-i:hover .hpl721-t{color:var(--gold)}
+  .hpl721-d{font-size:10.5px;color:var(--muted);white-space:nowrap;font-weight:700}
+  .hpl721-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
   .hcs-recent-card{background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:14px 16px;margin-top:14px}
   .hcs-recent-card h4{margin:0 0 10px;font-size:14px;color:var(--gold)}
   .hr-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--glass-border)}
@@ -6960,7 +6967,7 @@ window.QRCode = {
             <!-- 🛡 数据安全快照（v6.85） -->
             <div class="sett-sect" data-page-node-id="v685Safety">
               <h4><span class="sect-icon">🛡</span> 数据安全快照</h4>
-              <p class="modal-tip">每次从云端或其它标签页采纳数据前，会自动留一份本机快照（最近 6 份）。若发现数据异常减少，可在此一键恢复。删除操作走墓碑同步，不会误删也不会复活。</p>
+              <p class="modal-tip">每次从云端或其它标签页采纳数据前，会自动留一份本机快照（最近 3 份）。若发现数据异常减少，可在此一键恢复。删除操作走墓碑同步，不会误删也不会复活。</p>
               <div id="safety-restore-list"></div>
             </div>
 
@@ -6968,7 +6975,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v7.03</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v7.04</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7581,7 +7588,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="7.03";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="7.04";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 /* v6.97 卸载说明：摄影热点 / 语音速记两个模块「只关入口、不删数据、不删函数、不删 DOM」。
    ① DB.hots 一旦删字段，旧版本页面推云会在三方合并里把热点数据静默抹掉（v6.95 教训）；
    ② loadAIVoiceCfg / ai-voice-* 配置被「灵感自动捕捉 / 骨架补齐 / URL 导入 Key」复用，删了直接白屏；
@@ -9915,6 +9922,19 @@ function parsePlanImport(){
     }).join('')+'</tbody></table>'+(PI_ROWS.length>30?'<div style="font-size:12px;color:var(--muted2);padding:6px 8px">… 仅预览前 30 条</div>':'');
   const btn=document.getElementById("pi-do");if(btn)btn.disabled=!PI_ROWS.length;
 }
+/* v7.21：批量导入后一次性复位视图筛选（进度多选/表头列/板块/搜索/周期），
+   仅清视图状态，不触碰 DB.rows，保证新导入的「未启动 / 新日期」事项立即可见。 */
+function planResetFilters721(){
+  try{
+    if(typeof COL_FILTER!=="undefined")["b","d","s","dt"].forEach(function(k){COL_FILTER[k]=new Set();});
+    if(typeof syncColFilterBtns==="function")syncColFilterBtns();
+    if(typeof PERIOD_MODE!=="undefined"&&PERIOD_MODE!=="all"){
+      PERIOD_MODE="all";PERIOD_ANCHOR=null;PERIOD_EXPAND_DONE=false;
+    }
+    if(typeof filterPlanBy==="function")filterPlanBy("all");
+    else if(typeof renderPlan==="function")renderPlan();
+  }catch(e){}
+}
 function doPlanImport(){
   if(!PI_ROWS.length){toast("没有可导入的事项","err");return;}
   const exist={};DB.rows.forEach(function(r){const t=String(r.t||"").trim();if(t)exist[t]=1;});
@@ -9933,8 +9953,13 @@ function doPlanImport(){
     document.querySelectorAll(".qview button").forEach(function(b){b.classList.toggle("active",b.dataset.v==="all");});
     document.querySelectorAll(".ps-card").forEach(function(c){c.classList.remove("active");});
   }
+  planResetFilters721();
   save();renderAll();updateStorageBar();
   closePlanImport();
+  /* v7.21：导入成功后清空待导入预览，避免下次打开弹窗时残留上一批数据被误重复提交 */
+  PI_ROWS=[];
+  const pv721=document.getElementById("pi-preview");if(pv721)pv721.innerHTML="";
+  const pb721=document.getElementById("pi-do");if(pb721)pb721.disabled=true;
   toast("已导入 "+add+" 条事项"+(skip?"，跳过 "+skip+" 条重复":"")+" ✓","ok");
 }
 /* v7.20：一键清理早期导入器留下的错位行（日期全空 + 未启动 + 对接为外部词）。
@@ -16993,6 +17018,27 @@ function filterHomeTag(tag){
   document.querySelectorAll("#home-tag-chips .sct").forEach(c=>c.classList.toggle("active",c.dataset.tag===tag));
   renderHomeTimeline();renderHomeUpcoming();
 }
+/* v7.21：首页「今日行程 / 即将到来」联动策划工作到期事项。
+   只读 DB.rows，不写入 DB.events，保持「日历行程」统计口径不变。 */
+function homePlanLink721(){
+  const todayStr=localDateStr();
+  const open=(DB.rows||[]).filter(function(r){
+    return r&&parseYmd(r.dt)&&statusGroup(r.s)!=="done";
+  });
+  const today=open.filter(function(r){return r.dt===todayStr;})
+    .sort(function(a,b){return keyLevel(b)-keyLevel(a);}).slice(0,5);
+  const upcoming=open.filter(function(r){return r.dt>todayStr;})
+    .sort(function(a,b){return a.dt.localeCompare(b.dt)||keyLevel(b)-keyLevel(a);}).slice(0,5);
+  return {today:today,upcoming:upcoming};
+}
+function homePlanHtml721(list,title,showDate){
+  if(!list||!list.length)return "";
+  return '<div class="hpl721"><div class="hpl721-h" onclick="switchTab(\'plan\')"><span>📋 '+esc(title)+'（'+list.length+'）</span><span>查看全部 ›</span></div>'+
+    list.map(function(r){
+      const d=showDate?String(r.dt||"").slice(5):String(r.b||"");
+      return '<div class="hpl721-i" onclick="switchTab(\'plan\')"><span class="hpl721-d">'+esc(d)+'</span><span class="hpl721-t" title="'+esc(r.t||"")+'">'+esc(r.t||"")+'</span></div>';
+    }).join("")+'</div>';
+}
 function getHomeFilteredEvts(){
   let evts=DB.events||[];
   if(homeCalTagFilter)evts=evts.filter(e=>e.tag===homeCalTagFilter);
@@ -17007,8 +17053,7 @@ function renderHomeTimeline(){
   evts.sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   if(evts.length===0){
     body.innerHTML=`<div class="cal-empty">📭 今天暂无安排</div>`;
-    return;
-  }
+  }else{
   body.innerHTML=evts.map((e,i)=>{
     const tc="htl-"+(e.tag||"plan");
     const tg=e.tag?`<span class="htl-tag tt-${esc(e.tag)}">${esc(TAG_MAP[e.tag]||e.tag)}</span>`:"";
@@ -17022,6 +17067,8 @@ function renderHomeTimeline(){
         <button class="htl-del" title="删除" onclick="deleteEvt(${DB.events.indexOf(e)},'${todayStr}');renderHomeCal()">✕</button>
       </div></div>`;
   }).join("");
+  }
+  try{body.insertAdjacentHTML("beforeend",homePlanHtml721(homePlanLink721().today,"今日策划事项",false));}catch(e){}
 }
 function renderHomeUpcoming(){
   const ul=document.getElementById("home-upcoming");
@@ -17029,12 +17076,15 @@ function renderHomeUpcoming(){
   let evts=getHomeFilteredEvts().filter(e=>e.date>todayStr&&!e.done);
   evts.sort((a,b)=>{if(a.date!==b.date)return a.date.localeCompare(b.date);return(a.time||"").localeCompare(b.time||"");});
   evts=evts.slice(0,5);
-  if(evts.length===0){ul.innerHTML=`<div class="cal-empty">暂无即将到来</div>`;return;}
+  if(evts.length===0){ul.innerHTML=`<div class="cal-empty">暂无即将到来</div>`;}
+  else{
   ul.innerHTML=evts.map(e=>`<div class="hu-item">
     <div class="hu-time">${e.date.slice(5)}</div>
     <div class="hu-info" style="flex:1;min-width:0"><div class="hu-title">${escHtml(e.title)}</div>
     <div style="font-size:10.5px;color:var(--muted)">${e.time||"全天"} · ${TAG_MAP[e.tag]||""}</div></div>
   </div>`).join("");
+  }
+  try{ul.insertAdjacentHTML("beforeend",homePlanHtml721(homePlanLink721().upcoming,"近期策划到期",true));}catch(e){}
 }
 
 
@@ -17482,8 +17532,20 @@ function pushSafety685(localDb, source, storage) {
     let arr = [];
     try { arr = JSON.parse(st.getItem(SAFETY_KEY_685) || '[]'); } catch (e) { arr = []; }
     if (!Array.isArray(arr)) arr = [];
-    /* 内容相同不重复存（避免同步回声刷屏） */
-    if (arr.length && JSON.stringify(arr[0].db) === JSON.stringify(snap.db)) return false;
+    /* v7.21：内容相同不重复存——只比业务数据，剔除 _ts/_mb/_safetyLog 等同步元数据，
+       且与最近 3 份任一相同即跳过；避免 cloudPull 连续合并刷出多份近似快照挤占回滚窗口。 */
+    function bizSig721(d){
+      if(!d||typeof d!=="object")return "";
+      var c={};Object.keys(d).forEach(function(k){
+        if(k==="_ts"||k==="_mb"||k==="_safetyLog"||k==="_conflicts")return;
+        c[k]=d[k];
+      });
+      return JSON.stringify(c);
+    }
+    var sig721=bizSig721(snap.db);
+    for(var si=0;si<arr.length&&si<3;si++){
+      if(arr[si]&&bizSig721(arr[si].db)===sig721)return false;
+    }
     arr.unshift(snap);
     arr = trimSafety714(arr);
     st.setItem(SAFETY_KEY_685, JSON.stringify(arr));
