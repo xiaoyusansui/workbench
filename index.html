@@ -3297,6 +3297,46 @@ body[data-tab="job"] #job-subtabs,body[data-tab="bookings"] #job-subtabs{display
     .toolbar input[type=text]{flex:1 1 auto;min-width:200px}
     .toolbar select{flex:0 0 auto;min-width:140px}
   }
+  /* ===== v7.22 策划板块便捷化：筛选状态条 + 首屏压缩 + 对接列加宽 ===== */
+  #plan-filter-status{display:none;align-items:center;gap:6px;flex-wrap:wrap;
+    margin:0 0 8px;padding:6px 10px;border:1px solid var(--glass-border);border-left:3px solid var(--gold);
+    border-radius:var(--radius-xs);background:var(--surface);font-size:11.5px}
+  .pfs-label{font-weight:800;color:var(--gold);white-space:nowrap}
+  .pfs-chip{padding:2px 8px;border-radius:var(--r-pill);background:rgba(212,165,116,.14);
+    border:1px solid rgba(212,165,116,.3);color:var(--ink2);font-weight:700;white-space:nowrap}
+  .pfs-count{margin-left:auto;color:var(--muted2);font-weight:700;white-space:nowrap}
+  .pfs-clear{border:1px solid var(--glass-border);background:var(--bg3);color:var(--brand);
+    border-radius:var(--r-xs);padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .pfs-clear:hover{border-color:var(--brand);background:rgba(34,197,94,.1)}
+  #plan-bulk-bar[data-empty="1"]{display:none}
+  /* 对接列：完整显示大类-子类，减少简称误读 */
+  #plan-table-wrap th:nth-child(5),#plan-table-wrap td:nth-child(5){min-width:225px}
+  .cell-dept-wrap{min-width:210px}
+  /* 桌面首屏压缩：只作用于 >=835px，移动端触控规则完全不受影响 */
+  @media(min-width:835px){
+    .period-box{padding:6px 12px;margin-bottom:6px}
+    .pb-head{margin-bottom:4px}
+    .pb-cur{font-size:13px}
+    .pb-strip{padding:0 0 2px}
+    .pb-cell{min-width:66px;padding:3px 7px}
+    .pb-cell .pc-t{font-size:11px}
+    .pb-cell .pc-s{font-size:10px;margin-top:0}
+    .pb-focus .pf-title{font-size:11px;margin:1px 0 1px}
+    #done-fold{padding:5px 12px}
+    .toolbar{margin-bottom:6px}
+    .plan-stats{grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 6px}
+    .ps-card{padding:6px 11px}
+    .ps-num{font-size:19px}
+    .ps-label{font-size:11.5px;margin-top:0}
+    .ps-sub{font-size:10.5px;margin-top:1px;min-height:12px}
+    .bar{height:4px;margin-bottom:6px}
+    .board-bars{margin-bottom:6px}
+    .mini-board{padding:4px 9px;font-size:11px}
+    #plan-table-wrap thead th{padding:7px 12px}
+    #plan-table-wrap tbody td{padding:4px 10px;line-height:1.3}
+    #plan-table-wrap textarea.cell-note{min-height:28px;font-size:12px;line-height:1.35;padding:4px 7px}
+    #plan-table-wrap .cell-input{padding:3px 6px}
+  }
 
   /* ==== v7.16 婚礼美姿速查（融入摄影学习） ==== */
   .course-subtabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--glass-border);padding-bottom:10px}
@@ -6037,7 +6077,7 @@ window.QRCode = {
           <button class="btn ghost" id="v593ImgBtn" onclick="exportPlanImage('filtered')" title="把当前筛选出的事项导出为一张清晰的竖版长图（可在预览里切换到全部事项）" data-page-node-id="v593ImgBtn">🖼 导出图片</button>
           <button class="btn ghost" onclick="exportCSV('plan')" data-page-node-id="vEtytEF2VTpNBGsBJszEsS">⬇ 导出</button>
           <button class="btn ghost" id="v649ImportBtn" onclick="openPlanImport()" title="从 Excel 复制整块表格，一次粘贴批量导入为工作事项（自动识别表头、去重）">📥 批量导入</button>
-          <span id="plan-bulk-bar" data-off706="bulk-bar">
+          <span id="plan-bulk-bar" data-off706="bulk-bar" data-empty="1" style="display:none">
             <span id="plan-bulk-count">已选 0 项</span>
             <button class="btn ghost" id="plan-bulk-all" onclick="planSelectAll(true)" title="选中当前筛选下的全部事项">☑ 全选</button>
             <button class="btn ghost" id="plan-bulk-invert" onclick="planInvertSel()" title="在当前筛选下反转选中状态">🔄 反选</button>
@@ -6049,6 +6089,7 @@ window.QRCode = {
           <button class="btn ghost" onclick="savePlanTemplate()" data-page-node-id="v636TmpSave">📑 存为模板</button>
           <button class="btn ghost" onclick="cloneLastPlan()" data-page-node-id="v636TmpClone">♻ 克隆上次</button>
         </div>
+        <div id="plan-filter-status" data-off722="filter-status"></div>
         <div class="tmpl-bar" id="tmpl-bar" data-page-node-id="v636TmplBar"></div>
 
         <div class="plan-stats" data-page-node-id="wIaLZnkYturyTLetzpLfav">
@@ -6064,7 +6105,7 @@ window.QRCode = {
         <div class="tblwrap" id="plan-table-wrap" data-page-node-id="EermSYpDYbqeZ69yTw1LXB"><table data-page-node-id="4KZ8sHRM4LZBpLmR4lTBlu">
           <thead data-page-node-id="UnIh2sVGWcJhGEFDFpEz77"><tr data-page-node-id="WdzkB54EL1LzxuCSmBKXND">
             <th style="width:46px" data-page-node-id="Bd7T8lmUh2jFJNkXvfckFJ" title="全选 / 取消全选"><input type="checkbox" id="plan-sel-all" class="plan-chk" onchange="planSelectAll(this.checked)" title="全选 / 取消全选"/><span style="font-size:11px;color:var(--muted)">#</span></th><th style="width:86px;color:#f1c40f" title="星标：点第几颗就给几颗（1~5 颗），星越多排越前" data-page-node-id="V7ep84wJRVFwTPz52VUiet">★</th><th style="width:160px" id="plan-th-b" data-page-node-id="hez98I9kjSortpHDlAA0Pp">板块<div class="col-filter-wrap" id="col-b-wrap"><button type="button" class="col-filter-btn" id="col-b-btn" onclick="toggleColFilter('b')">全部板块</button><div class="col-filter-pop" id="col-b-pop"></div></div></th><th data-page-node-id="PUQPJWXeuLU7QNQjlVZfSg">事项</th>
-            <th style="width:190px" id="plan-th-d" data-page-node-id="ZN2xkHQGZoyEdHtNxgme7y">对接<div class="col-filter-wrap" id="col-d-wrap"><button type="button" class="col-filter-btn" id="col-d-btn" onclick="toggleColFilter('d')">全部对接</button><div class="col-filter-pop" id="col-d-pop"></div></div></th><th style="width:160px" id="plan-th-s" data-page-node-id="uA9CadQYQx2QMwvTduXqHP">进度<div class="col-filter-wrap" id="col-s-wrap"><button type="button" class="col-filter-btn" id="col-s-btn" onclick="toggleColFilter('s')">全部进度</button><div class="col-filter-pop" id="col-s-pop"></div></div></th>
+            <th style="width:230px" id="plan-th-d" data-page-node-id="ZN2xkHQGZoyEdHtNxgme7y">对接<div class="col-filter-wrap" id="col-d-wrap"><button type="button" class="col-filter-btn" id="col-d-btn" onclick="toggleColFilter('d')">全部对接</button><div class="col-filter-pop" id="col-d-pop"></div></div></th><th style="width:160px" id="plan-th-s" data-page-node-id="uA9CadQYQx2QMwvTduXqHP">进度<div class="col-filter-wrap" id="col-s-wrap"><button type="button" class="col-filter-btn" id="col-s-btn" onclick="toggleColFilter('s')">全部进度</button><div class="col-filter-pop" id="col-s-pop"></div></div></th>
             <th style="width:140px" id="plan-th-dt" data-page-node-id="wAsq0nUGyX5AhkX97WiX6i">预计完成<div class="col-filter-wrap" id="col-dt-wrap"><button type="button" class="col-filter-btn" id="col-dt-btn" onclick="toggleColFilter('dt')">全部日期</button><div class="col-filter-pop" id="col-dt-pop"></div></div></th><th data-page-node-id="e0AprvtPW79kHafZpQ7ZPP">备注</th><th style="width:82px" data-page-node-id="1DH8h8FyxHEhWaOXSpZMr6">操作</th>
           </tr></thead>
           <tbody id="body-plan" data-page-node-id="wJ3LZtA25PYdoJaeLY3r7Z"></tbody>
@@ -6975,7 +7016,7 @@ window.QRCode = {
             <div class="sett-sect" data-page-node-id="ZS4qTGinelIAtNqUdcUYaq">
               <h4 data-page-node-id="fgWBTv611lG0oG5eqo98Ba"><span class="sect-icon" data-page-node-id="88fFHVaEOnv3GtClanmVA9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.15em;height:1.15em" data-page-node-id="wpm12NNEqtUkAIhHAOzfkd"><circle cx="12" cy="12" r="9" data-page-node-id="esEgjpukXApdInKxSTFDNR"/><path d="M12 11v5" data-page-node-id="ZYTcsuCvzBhaDXxpWWGgDw"/><path d="M12 8h.01" data-page-node-id="nQ23RDwdNZyVpfotIilJdg"/></svg></span> 关于</h4>
               <div class="about-info" data-page-node-id="RemlXLr0SPC7uy8ItexyRs">
-                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v7.04</span></div>
+                <div class="about-row" data-page-node-id="6ng4mIQ0AksEYo5VxgncQO"><span class="alabel" data-page-node-id="cyxaw33YDN9gCUdIyIih1c">版本</span><span class="avalue" data-page-node-id="IXlFwR2tkX6VBvOVYdaHsY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:1.2em;height:1.2em;vertical-align:-0.2em" data-page-node-id="nky21wqjqAC38GBxfeRXgC"><path d="M3 12c4-4 9-4 13 0-4 4-9 4-13 0z" data-page-node-id="aj9FXmp4F0jtmM0NEwXBSq"/><path d="M21 12l-3-3v6l3-3z" data-page-node-id="8kIGAKrrCEr07pWxPFIKyA"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none" data-page-node-id="jWRiQAoZRGlw4M8NzOgCNn"/></svg> v7.05</span></div>
                 <div class="about-row" data-page-node-id="RneTfJdB1oNpaV1Xb4j05k"><span class="alabel" data-page-node-id="V4OcNgcBydEMoB6RtoCBEB">定位</span><span class="avalue" id="about-pos" data-page-node-id="0KDWSEtrP7EK8OKJjpal6A">项目运营 + 摄影师工作台</span></div>
                 <div class="about-row" data-page-node-id="ue6yTvppOeN2ksMmZ2ceUF"><span class="alabel" data-page-node-id="yAcAqlZTYb62NS0b4n7MFM">特性</span><span class="avalue" data-page-node-id="ulzxN1QcqZImSWlCrBp9SP">GitHub 云端同步 · 端到端加密</span></div>
                 <div class="about-row" data-page-node-id="guz7W8uGv08OVpiarN9M7h"><span class="alabel" data-page-node-id="5e30tfa119M5SHBpX4q2Vh">存储</span><span class="avalue" id="about-storage-mode" data-page-node-id="DreUN5D8J1kTqrpdbl77Oa">未登录时存于本机（离线可用）</span></div>
@@ -7588,7 +7629,7 @@ const BANKUAI_REMAP={
 };
 
 const KEY="xiaoyu_workbench_v5";
-const APP_VER="7.04";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
+const APP_VER="7.05";  /* 与「关于」面板版本号保持一致；部署脚本据此写 version.json */
 /* v6.97 卸载说明：摄影热点 / 语音速记两个模块「只关入口、不删数据、不删函数、不删 DOM」。
    ① DB.hots 一旦删字段，旧版本页面推云会在三方合并里把热点数据静默抹掉（v6.95 教训）；
    ② loadAIVoiceCfg / ai-voice-* 配置被「灵感自动捕捉 / 骨架补齐 / URL 导入 Key」复用，删了直接白屏；
@@ -8777,12 +8818,17 @@ function renderPeriodBar(){
   if(sum){
     const rows=DB.rows.filter(x=>isInPeriod(x,r));
     const undone=rows.filter(x=>statusGroup(x.s)!=="done");
-    const over=undone.filter(x=>{const d=parseYmd(x.dt);return d&&d<new Date(new Date().setHours(0,0,0,0));}).length;
+    const _today722=new Date();_today722.setHours(0,0,0,0);
+    const _hz722=new Date(_today722);_hz722.setDate(_hz722.getDate()+7);
+    const over=undone.filter(x=>{const d=parseYmd(x.dt);return d&&d<_today722;}).length;
+    /* v7.22：周期条与「即将逾期」统计卡共用同一 7 天窗口，两个数字一眼对得上 */
+    const wkd722=undone.filter(x=>{const d=parseYmd(x.dt);return d&&d<=_hz722;}).length;
     const noDate=rows.filter(x=>!parseYmd(x.dt)).length;
     const noun=periodNoun();
     sum.innerHTML='<span>共 <b>'+rows.length+'</b> 项</span>'
       +'<span>未完成 <b>'+undone.length+'</b></span>'
       +(over?'<span class="ps-warn">逾期 '+over+'</span>':'')
+      +(wkd722?'<span>7天内临期 <b>'+wkd722+'</b></span>':'')
       +(noDate?'<span>未排期 '+noDate+'</span>':'')
       +(isAll?'<span style="color:var(--muted2)">不限时间 · 含全部历史与未来</span>'
         :'<span style="color:var(--muted2)">无日期事项始终显示在'+noun+'</span>');
@@ -8940,7 +8986,7 @@ function renderPlan(){
           onchange="onPlanStatusChange(${r._i},this.value)">
           ${stList.map(s=>`<option ${s===r.s?"selected":""}>${s}</option>`).join("")}
         </select></td>
-        <td><div class="datewrap"><input type="date" class="cell-input" data-op="plan" data-i="${r._i}" data-f="dt" value="${esc(r.dt)}"/>${overdue?'<span class="over">逾期</span>':''}</div></td>
+        <td><div class="datewrap" title="${r.dt?esc(r.dt):'未排期 · 无日期事项始终显示在本期'}"><input type="date" class="cell-input" data-op="plan" data-i="${r._i}" data-f="dt" value="${esc(r.dt)}"/>${overdue?'<span class="over">逾期</span>':''}</div></td>
         <td><textarea class="cell-input cell-note" data-op="plan" data-i="${r._i}" data-f="m" rows="1">${esc(r.m)}</textarea></td>
         <td>
           <button class="act-btn ${done?'done':''}" title="一键完成" onclick="toggleDone(${r._i})">${done?'✓':'○'}</button>
@@ -8952,7 +8998,7 @@ function renderPlan(){
     if(mobileBody) mobileBody.innerHTML=rows.map(r=>renderPlanMobileCard(r,today,PLAN_DISP[r._i])).join("");
   }
 
-  renderPlanStats();renderKeyItems();renderDoneFold();renderPlanBulkBar();
+  renderPlanStats();renderKeyItems();renderDoneFold();renderPlanBulkBar();renderPlanFilterStatus722();
   requestAnimationFrame(()=>{document.querySelectorAll(".cell-note").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px";});});
 }
 
@@ -9153,20 +9199,22 @@ function renderDeptCell(d,i){
   const subs=PAY_FLOW[group]||DEPT_TREE[group]||[];
   const hasSubs=subs.length>0;
   const gHtml=buildDeptGroupOptions(group, (DB.rows[i]||{}).b);
+  /* v7.22：悬停可看完整「大类 - 子类」，列宽已加宽，减少简称误读 */
+  const _tip=' title="'+esc(d||'未设置对接')+'"';
   if(!hasSubs){
     // 无子类的大类：小类用 input，让用户输入具体客户名/场地名/模特名等
-    return `<div class="cell-dept-wrap">
-      <select class="cell-input cell-dept-group" data-op="plan" data-i="${i}" data-f="dg"
+    return `<div class="cell-dept-wrap" title="${esc(d||'未设置对接')}">
+      <select class="cell-input cell-dept-group" data-op="plan" data-i="${i}" data-f="dg"${_tip}
         onchange="onDeptGroupChange(${i},this.value)">${gHtml}</select>
-      <input class="cell-input cell-dept-sub" data-op="plan" data-i="${i}" data-f="ds"
+      <input class="cell-input cell-dept-sub" data-op="plan" data-i="${i}" data-f="ds"${_tip}
         value="${esc(sub)}" placeholder="${subPlaceholder(group)}"
         onchange="onDeptSubInput(${i},this.value)" onblur="onDeptSubInput(${i},this.value)"/>
     </div>`;
   }
-  return `<div class="cell-dept-wrap">
-    <select class="cell-input cell-dept-group" data-op="plan" data-i="${i}" data-f="dg"
+  return `<div class="cell-dept-wrap" title="${esc(d||'未设置对接')}">
+    <select class="cell-input cell-dept-group" data-op="plan" data-i="${i}" data-f="dg"${_tip}
       onchange="onDeptGroupChange(${i},this.value)">${gHtml}</select>
-    <select class="cell-input cell-dept-sub" data-op="plan" data-i="${i}" data-f="ds"
+    <select class="cell-input cell-dept-sub" data-op="plan" data-i="${i}" data-f="ds"${_tip}
       onchange="onDeptSubChange(${i},this.value)">${buildDeptSubOptions(d)}</select>
   </div>`;
 }
@@ -9392,6 +9440,63 @@ function filterPlanBy(v){
   renderPlan();
   try{prefsSavePlanFilter678();}catch(e){}
 }
+/* ===== v7.22 筛选状态条 + 一键清除 =====
+   工具条筛选、快捷视图、表头四列勾选、周期偏移统一汇总，避免「筛选停在已完成却找不到导入事项」。 */
+function planFilterChips722(){
+  var chips=[];
+  var q=(document.getElementById("search-plan")||{}).value||"";
+  var fb=(document.getElementById("fban-plan")||{}).value||"";
+  var fs=fstatValues();
+  var fstatBtn=document.getElementById("fstat-btn");
+  if(q.trim())chips.push("搜索："+q.trim());
+  if(fb)chips.push("板块："+fb);
+  if(fs.length)chips.push("进度："+(fstatBtn?fstatBtn.textContent:fstatLabel677(fs)));
+  if(quickView==="key")chips.push("⭐重点");
+  else if(quickView==="due")chips.push("⚠逾期·本周");
+  if(typeof COL_FILTER!=="undefined"){
+    ["b","d","s","dt"].forEach(function(k){
+      if(COL_FILTER[k]&&COL_FILTER[k].size)chips.push(colFilterLabel(k));
+    });
+  }
+  if(PERIOD_MODE!=="week"||PERIOD_ANCHOR){
+    chips.push("周期："+((document.getElementById("pb-cur")||{}).textContent||(PERIOD_MODE==="all"?"全部":PERIOD_MODE)));
+  }
+  return chips;
+}
+function renderPlanFilterStatus722(){
+  var box=document.getElementById("plan-filter-status");if(!box)return;
+  var chips=planFilterChips722();
+  if(!chips.length){box.style.display="none";box.innerHTML="";return;}
+  var showDone=(fstatShowDone677(fstatValues())&&quickView==="all")||PERIOD_EXPAND_DONE;
+  var shown=currentPeriodRows().filter(function(r){return statusGroup(r.s)!=="done"||showDone;}).length;
+  box.style.display="flex";
+  box.innerHTML='<span class="pfs-label">当前筛选</span>'
+    +chips.map(function(c){return '<span class="pfs-chip">'+esc(c)+'</span>';}).join("")
+    +'<span class="pfs-count">显示 '+shown+' / '+DB.rows.length+' 项</span>'
+    +'<button type="button" class="pfs-clear" onclick="clearPlanFilters722()">✕ 清除筛选</button>';
+}
+function clearPlanFilters722(){
+  try{
+    var q=document.getElementById("search-plan");if(q)q.value="";
+    var fb=document.getElementById("fban-plan");if(fb)fb.value="";
+    var pop=document.getElementById("fstat-pop");
+    if(pop)pop.querySelectorAll("input[type=checkbox]").forEach(function(c){c.checked=false;});
+    var btn=document.getElementById("fstat-btn");if(btn)btn.textContent="全部进度";
+    var sel=document.getElementById("fstat-plan");if(sel){sel.value="";sel.dataset.values="";}
+    if(typeof COL_FILTER!=="undefined")["b","d","s","dt"].forEach(function(k){COL_FILTER[k]=new Set();});
+    syncColFilterBtns();
+    quickView="all";
+    document.querySelectorAll(".qview button").forEach(function(b){b.classList.toggle("active",b.dataset.v==="all");});
+    document.querySelectorAll(".ps-card").forEach(function(c){c.classList.remove("active");});
+    PERIOD_MODE="week";PERIOD_ANCHOR=null;PERIOD_EXPAND_DONE=false;
+    document.querySelectorAll("#pb-mode button").forEach(function(b){b.classList.toggle("active",b.dataset.m==="week");});
+    var items=document.getElementById("df-items");if(items)items.classList.remove("open");
+    var head=document.querySelector(".df-head");if(head)head.classList.remove("open");
+    PLAN_SEL.clear();
+    renderPlan();
+    try{prefsSavePlanFilter678();}catch(e){}
+  }catch(e){}
+}
 function onBoardChange(i,b){
   DB.rows[i].b=b; lastBoard=b;
   /* v6.12：改过板块视为「有意填写」，撤销空白行清理标记，避免选完板块后行被回收 */
@@ -9479,6 +9584,8 @@ function planSelValid(){
 }
 function renderPlanBulkBar(){
   var n=planSelValid().length;
+  var bar=document.getElementById("plan-bulk-bar");
+  if(bar){bar.style.display=n?"inline-flex":"none";bar.dataset.empty=n?"0":"1";}
   var c=document.getElementById("plan-bulk-count");if(c)c.textContent="已选 "+n+" 项";
   var vis=planVisibleIndices();
   var all=vis.length>0&&vis.every(function(i){return PLAN_SEL.has(i);});
